@@ -1,0 +1,56 @@
+flowchart TB
+  subgraph Clients["Customer & Operator Clients (LAN)"]
+    HMI["Nuxt 4 Customer HMI (:3000)\n/ , /order, /order/status"]
+    Admin["Admin Dashboard (:3000/dev/*)"]
+    Twin["Digital Twin View (:3000/twin)"]
+    BackupHMI["Backup Customer HMI (:8090)\npolyscope_backup_bridge/backup_hmi_server.py"]
+  end
+
+  subgraph SystemA["System A: Main Autonomous System (ROS 2 + PyBullet + WebSocket)"]
+    WS["FikaHmiSupervisor (:8765)\nfika_autonomous_core/rviz_hmi_server.py"]
+    Scene["PyBullet UnifiedPlanningScene\n(scene.py, >=20mm clearance, 0 inter-robot ACM exemptions)"]
+    Pour["PouringEngine (pouring.py)\nKettle_Tip_TCP pivot + LOOKUP_TABLE_V2 + hold scaling"]
+    Ver["ExecutionVerifier & GripperVerifier\n(execution_verifier.py)"]
+    ROS["ROS 2 Bridge (FikaSimBridge)\n/joint_states, FollowJointTrajectory, RViz2"]
+    ScaleDrv["ScaleDriver (scale_driver.py)\n/dev/ttyACM* 115200 baud | Dummy fallback"]
+    VisBr["StationVisionBridge (vision_bridge.py)\nMode A Sim | Mode B Recorded | Mode C /dev/video* YOLO"]
+  end
+
+  subgraph SystemB["System B: Standalone PolyScope Backup (Zero ROS 2)"]
+    BBridge["local_scale_hmi_rtde.py / scale_hmi_bridge.py\nWS :8765 | HTTP :9877 | TCP :9876"]
+    RTDE["ur-rtde (REG_START/ANGLE/STATUS=42)"]
+  end
+
+  subgraph Hardware["Physical Workcell Hardware (ASSAR) vs Simulation"]
+    UR10e["UR10e Kettle Arm (192.168.50.101)\n+ Robotiq 2F-85 (port 63352)"]
+    UR10["UR10 Cup Arm (192.168.50.102)\n+ Robotiq 2F-85 (port 63352)"]
+    ESP["ESP32-C6 + HX711 5kg Scale (Malcolm)"]
+    Cam["Logitech C922 USB Camera (Maritza YOLO)"]
+    Sim["Mock/RViz Simulation & URSim (172.17.0.2)"]
+  end
+
+  Lock["Controller Ownership Lock\n/tmp/fika_controller_ownership.lock"]
+
+  HMI <-->|"WS :8765 (Global Session)"| WS
+  Admin <-->|"WS :8765"| WS
+  Twin <-->|"WS :8765"| WS
+  WS --> Scene
+  WS --> Pour
+  WS --> Ver
+  WS <--> ROS
+  WS <--> ScaleDrv
+  WS <--> VisBr
+  ROS <-->|"Physical Mode (--real)"| UR10e
+  ROS <-->|"Physical Mode (--real)"| UR10
+  ROS <-->|"Sim Mode (--sim)"| Sim
+  ScaleDrv <-->|"Physical USB"| ESP
+  VisBr <-->|"Mode C Physical"| Cam
+
+  BackupHMI <-->|"HTTP :9877"| BBridge
+  BBridge -->|"RTDE"| RTDE
+  RTDE -->|"Physical Backup Only"| UR10e
+  UR10e -.->|"PolyScope Digital I/O"| UR10
+  BBridge <-->|"Physical USB"| ESP
+
+  WS -.->|"Acquires exclusive lock"| Lock
+  BBridge -.->|"Acquires exclusive lock"| Lock

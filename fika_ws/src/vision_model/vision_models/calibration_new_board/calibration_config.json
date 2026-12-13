@@ -1,0 +1,45 @@
+{
+    "board_width_mm": 410,
+    "board_height_mm": 310,
+    "pixels_per_mm": 2,
+    "output_width": 820,
+    "output_height": 620,
+    "source_image_width": 1920,
+    "source_image_height": 1080,
+    "source_points": [
+        [
+            262.0,
+            42.0
+        ],
+        [
+            1595.0,
+            62.0
+        ],
+        [
+            1565.0,
+            1049.0
+        ],
+        [
+            271.0,
+            1041.0
+        ]
+    ],
+    "destination_points": [
+        [
+            0.0,
+            0.0
+        ],
+        [
+            819.0,
+            0.0
+        ],
+        [
+            819.0,
+            619.0
+        ],
+        [
+            0.0,
+            619.0
+        ]
+    ]
+}

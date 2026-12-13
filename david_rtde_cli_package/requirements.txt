@@ -1,0 +1,2 @@
+pyserial>=3.5
+ur-rtde>=1.5.5

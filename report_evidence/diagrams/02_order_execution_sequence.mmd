@@ -1,0 +1,36 @@
+sequenceDiagram
+  autonumber
+  actor Customer as Customer (iPad/Browser)
+  participant HMI as Nuxt HMI (:3000)
+  participant Sup as FikaHmiSupervisor (:8765)
+  participant Scale as ScaleDriver (ESP32 / Dummy)
+  participant Vis as StationVisionBridge (Mode A/B/C)
+  participant PyB as PyBullet Scene + PouringEngine
+  participant Ctrl as ROS2 Trajectory / Sim + Verifier
+
+  Customer->>HMI: Select size (90 ml / 120 ml) & Confirm
+  HMI->>Sup: submit_order {size, request_id}
+  Sup->>Sup: Validate idle, size!=180ml (unless admin enabled), single-order lock
+  Sup-->>HMI: order_accepted + system_state (all clients -> PREPARING)
+
+  Sup->>Scale: check_kettle_has_coffee(dose_ml) & read_net_coffee_g()
+  Sup->>PyB: compute_pouring_angle_from_weight(pre_net, dose_ml)
+  Sup->>Vis: verify_kettle_ready() & verify_cup_ready(cup_id) & check serving clear
+  Note over Sup,Vis: If any check fails -> TASK_FAILED (wait_for_fault_recovery)
+
+  Sup->>Ctrl: Move UR10 to safe_pose + UR10e approach kettle (0.389 rad open)
+  Sup->>Ctrl: Close UR10e gripper (0.6055 rad) -> GripperVerifier contact check
+  Note over Sup,PyB: Coordinated profile overlaps P3 (kettle lift) || P4 (cup approach)
+  Sup->>Ctrl: UR10 picks cup (0.1757 rad) -> GripperVerifier -> move to cup_pour
+  Sup->>PyB: check_collision(clearance_margin=0.020 m)
+  Sup->>Vis: verify_objects_absent_for_pour(cup_id)
+
+  Sup->>PyB: plan_spout_tcp_pour(wp_kettle_pour, pour_angle_rad, hold_time=pour_sec)
+  Sup->>Ctrl: Execute fwd_path (Spout_Tip_TCP -Y tilt), sleep(pour_sec), rev_path
+  Note over Sup,Ctrl: Coordinated profile overlaps rev_path || P7 (cup serve) & P8 || P9
+  Sup->>Ctrl: Open UR10 gripper (0.0094 rad), retreat P8
+  Sup->>Vis: verify_cup_returned(cup_id)
+  Sup->>Ctrl: Return kettle to scale, open UR10e (0.389 rad), home P10a/P10b
+  Sup->>Vis: verify_kettle_returned()
+  Sup->>Scale: read_mass_g() -> post_mass, dispensed_g = pre_mass - post_mass
+  Sup-->>HMI: TASK_COMPLETED (COMPLETED -> 5s backend timer -> READY)

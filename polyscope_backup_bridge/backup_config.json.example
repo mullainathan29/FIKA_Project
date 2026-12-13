@@ -1,0 +1,10 @@
+{
+  "robot_ip": "192.168.50.101",
+  "backend_host": "127.0.0.1",
+  "backend_port": 9877,
+  "hmi_port": 8090,
+  "scale_port": null,
+  "empty_kettle_g": 1262.0,
+  "angle_offset_deg": 0.0,
+  "overshoot_comp_ml": 10.0
+}

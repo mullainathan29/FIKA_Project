@@ -1,0 +1,26 @@
+stateDiagram-v2
+  [*] --> IDLE
+  IDLE --> PLANNING: submit_order accepted
+  PLANNING --> TASK_FAILED: Scale insufficient / Vision missing / Serving occupied
+  PLANNING --> GRIPPING: Pre-checks & gripper open verified
+
+  GRIPPING --> VERIFYING_GRASP: Gripper command sent
+  VERIFYING_GRASP --> TASK_FAILED: Empty-air grasp (>0.75 rad) or jam
+  VERIFYING_GRASP --> EXECUTING: GripperVerifier contact confirmed
+
+  EXECUTING --> VERIFYING_TARGET: Trajectory Action / Sim stream done
+  EXECUTING --> TASK_FAILED: Collision (<20mm) / Controller timeout / Error
+  VERIFYING_TARGET --> TASK_FAILED: Joint (>0.015 rad) or Cartesian (>0.008 m) error
+  VERIFYING_TARGET --> VERIFYING_SETTLING: Target converged
+  VERIFYING_SETTLING --> EXECUTING: Settled (<0.005 rad/s for 0.40s)
+
+  EXECUTING --> POURING: Ready at pour pose & pre-pour vision clear
+  POURING --> SERVING: Pour complete & rev_path started
+  SERVING --> TASK_COMPLETED: Cup & kettle return verified + P10 home
+
+  EXECUTING --> STEP_PAUSED: step_by_step_mode enabled (step_gate)
+  STEP_PAUSED --> EXECUTING: step_proceed received
+
+  TASK_FAILED --> PLANNING: clear_fault verified resolved (wait_for_fault_recovery)
+  TASK_FAILED --> IDLE: reset_simulation / cancel_order
+  TASK_COMPLETED --> IDLE: 5s completion interval elapsed (acceptingOrders=true)

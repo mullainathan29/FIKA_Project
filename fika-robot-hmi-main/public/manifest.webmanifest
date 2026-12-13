@@ -1,0 +1,25 @@
+{
+  "name": "FIKA Café",
+  "short_name": "FIKA Café",
+  "description": "FIKA Autonomous Robotic Café Ordering Kiosk",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#241711",
+  "background_color": "#F5EBDD",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

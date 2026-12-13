@@ -1,0 +1,30 @@
+# ==============================================================================
+# FIKA Coffee Workcell - Kettle Pouring Calibration Table
+# Target pour volume: 200 ml (~200 grams)
+# Defines the required tilt angle and timing based on initial kettle gross weight.
+# ==============================================================================
+
+pouring_parameters:
+  target_volume_ml: 200.0
+  kettle_tare_weight_g: 620.0  # Weight of the empty kettle (calibrated from ESP32 scale)
+  min_safe_weight_g: 820.0     # Minimum gross weight to attempt 200ml pour (620g tare + 200g liquid)
+  max_tilt_limit_deg: 85.0     # Hard safety limit on kettle pitch
+
+# Spout TCP offset relative to UR10 tool0 frame (meters)
+# When the gripper holds the kettle handle:
+spout_tcp_offset:
+  x: 0.000   # Centered along gripper tool axis
+  y: 0.160   # Distance forward to the kettle spout lip
+  z: 0.220   # Height from tool flange to spout lip
+
+# Calibration points:
+#   [gross_weight_g, max_tilt_deg, tilt_duration_s, hold_time_s]
+# As the kettle has more coffee, less tilt is required for liquid to pour over spout.
+calibration_points:
+  - [820.0,   78.0, 3.5, 4.0]
+  - [920.0,   71.0, 3.2, 3.8]
+  - [1020.0,  64.0, 3.0, 3.5]
+  - [1120.0,  56.0, 2.8, 3.2]
+  - [1220.0,  49.0, 2.5, 3.0]
+  - [1370.0,  42.0, 2.2, 2.8]
+  - [1570.0,  36.0, 2.0, 2.5]

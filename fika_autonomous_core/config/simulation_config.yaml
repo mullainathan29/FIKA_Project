@@ -1,0 +1,131 @@
+# ==============================================================================
+# FIKA Dual-Robot Autonomous Coffee Serving System - Simulation Configuration
+# Full-System Offline Simulation with Physical Implementation Parity
+# ==============================================================================
+
+version: "2.0.0"
+updated_at: "2026-11-30"
+
+# ------------------------------------------------------------------------------
+# 1. Execution Mode & Global Safety Interlocks
+# ------------------------------------------------------------------------------
+execution:
+  mode: "simulation"                    # "simulation" or "physical"
+  allow_physical_commands: false        # Hard safety interlock: NEVER dispatch commands to physical robot IPs
+  sequential_robot_execution: true     # Strictly enforce serialized motion across shared workcell
+  verify_motion_completion: true       # Closed-loop target convergence & settling dampening check
+  verify_grasp: true                   # Grasp security check before object attachment & transport
+  step_by_step_mode: false             # Pause for user trigger between lifecycle phases
+
+# ------------------------------------------------------------------------------
+# 2. Simulated Robot Interfaces
+# ------------------------------------------------------------------------------
+robots:
+  ur10:
+    interface: "simulated"
+    speed_factor: 0.28
+    joint_tolerance_rad: 0.015
+    cartesian_tolerance_m: 0.008
+    settling_vel_threshold_rad_s: 0.005
+    settling_period_s: 0.40
+    feedback_freshness_timeout_s: 0.25
+  ur10e:
+    interface: "simulated"
+    speed_factor: 0.28
+    joint_tolerance_rad: 0.015
+    cartesian_tolerance_m: 0.008
+    settling_vel_threshold_rad_s: 0.005
+    settling_period_s: 0.40
+    feedback_freshness_timeout_s: 0.25
+
+# ------------------------------------------------------------------------------
+# 3. Simulated Robotiq 2F-85 Gripper Interfaces & Physics
+# ------------------------------------------------------------------------------
+grippers:
+  interface: "simulated"
+  verify_object_presence: true
+  grasp_contact_tolerance_m: 0.025     # Robot TCP must be within 25mm of object grasp point
+  actuation_duration_s: 0.80           # Continuous finger travel duration
+  positions:
+    open: 0.0094
+    kettle_grasp: 0.5867
+    cup_grasp: 0.1757
+    empty_closed: 0.8000
+  failure_injection:
+    force_empty_grasp: false           # Simulate missing the object handle/rim
+    force_gripper_jam: false           # Simulate unactuated gripper fingers
+
+# ------------------------------------------------------------------------------
+# 4. Simulated Vision Interface & Operating Modes
+# ------------------------------------------------------------------------------
+vision:
+  interface: "simulated"
+  mode: "mode_a"                       # "mode_a" (synthetic), "mode_b" (recorded inference), "mode_c" (physical)
+  physical_camera_enabled: false       # Never activate USB camera in offline mode
+  simulated_detection_enabled: true
+  nominal_confidence: 0.965
+  position_noise_mm: 1.5
+  orientation_noise_deg: 0.8
+  detection_latency_s: 0.04
+  failure_injection:
+    missing_kettle: false              # Trigger kettle absence
+    missing_cup_ids: []                # List of cup slot IDs to flag missing (e.g. [1])
+    low_confidence: false              # Drop confidence below 0.80 threshold
+    incorrect_pose: false              # Shift position outside tolerance
+    stale_detection: false             # Freeze detection timestamp > 0.5s
+    camera_failure: false              # Simulate loss of camera feed
+    serving_occupied: false            # Flag delivery hatch as occupied
+
+# ------------------------------------------------------------------------------
+# 5. Virtual Weighing Scale & Dynamic Liquid Transfer
+# ------------------------------------------------------------------------------
+weighing_scale:
+  interface: "simulated"
+  physical_scale_enabled: false        # Never connect to /dev/ttyACM* in offline mode
+  simulated_measurements_enabled: true
+  tare_weight_g: 620.0                 # Empty kettle tare mass from laboratory calibration
+  initial_coffee_mass_g: 500.0         # Coffee mass in full kettle (total gross = 1120.0g)
+  empty_cup_mass_g: 10.0
+  sampling_rate_hz: 50.0
+  noise_std_g: 0.25                    # Gaussian measurement noise
+  latency_s: 0.02                      # Sensor sampling latency
+  flow_rate_g_per_s: 24.0              # Coffee liquid pouring rate (~24 ml/s)
+  flow_onset_tilt_deg: 35.0            # Angle where liquid stream begins exiting spout beak
+  failure_injection:
+    communication_failure: false       # Simulate USB disconnection
+    unstable_readings: false           # Inject heavy jitter (> 50g)
+    invalid_weight: false              # Return negative or NaN weight
+
+# ------------------------------------------------------------------------------
+# 6. Collision & Minimum Clearance Enforcement
+# ------------------------------------------------------------------------------
+collision:
+  enabled: true
+  minimum_clearance_m: 0.020           # 20 mm strictly enforced inter-robot & environment clearance
+  validate_intermediate_states: true   # Check continuous interpolation along paths
+  include_attached_objects: true       # Attach kettle/cup collision proxy to robot toolframes
+  table_surface_z_m: 0.021
+
+# ------------------------------------------------------------------------------
+# 7. RViz Visualization & Live Telemetry
+# ------------------------------------------------------------------------------
+visualization:
+  rviz_enabled: true
+  show_kettle: true
+  show_cups: true
+  show_task_frames: true
+  show_planned_trajectories: true
+  show_clearance_markers: true
+  show_hud_panel: true
+
+# ------------------------------------------------------------------------------
+# 8. Liquid Transfer & Fluid Dynamics Simulation Parameters
+# ------------------------------------------------------------------------------
+simulation:
+  execution_speed_factor: 1.0
+  enable_failure_injection: true
+  enable_liquid_transfer_model: true
+  cup_volumes_ml:
+    small: 90.0
+    medium: 120.0
+    large: 180.0

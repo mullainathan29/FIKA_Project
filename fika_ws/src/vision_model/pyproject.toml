@@ -1,0 +1,31 @@
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fika-robot-supervisor"
+version = "0.1.0"
+description = "Async supervisory controller for the Fika Robot HMI"
+requires-python = ">=3.11"
+dependencies = [
+    "websockets>=14,<16",
+    "pydantic>=2.10,<3",
+    "PyYAML>=6,<7"
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8,<10", "pytest-asyncio>=0.24,<2"]
+hmi = ["playwright>=1.63,<2"]
+vision = [
+    "ultralytics==8.4.182",
+    "opencv-python==5.0.0.93",
+    "numpy==2.5.3"
+]
+
+[tool.setuptools.packages.find]
+include = ["supervisor*", "robots*", "communication*", "devices*", "safety*"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]

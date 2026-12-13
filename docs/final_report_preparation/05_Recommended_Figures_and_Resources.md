@@ -1,0 +1,15 @@
+# Recommended Figures and Illustrations
+
+| # | Suggested figure title | Relevant report section | Existing file path or capture instructions | Engineering information demonstrated |
+|---|---|---|---|---|
+| 1 | FIKA Dual-Robot System Architecture | Group §2 / Individual §2A | Export/redraw from `Integration Concept 22.11.2026.pdf` + `rviz_hmi_server.py` | ROS 2, MoveIt, PyBullet, Malcom's ESP32 scale, Maritza's C922 vision, Nuxt HMI, and David & Safwan's PolyScope backup |
+| 2 | Workcell CAD Assembly & Physical Table Layout | Group §2, §3 / Individual §1, §2B | Render `workcell_urdf.urdf.xacro` (Mullainathan) alongside a physical table photo | Comparison between CAD/URDF digital model and Safwan's physical station fixtures |
+| 3 | Digital Twin & RViz2 Comparison | Group §2 / Individual §2B, §2E | Screenshot of `/twin` (`http://<ip>:3000/twin`) alongside RViz2 (`workcell.rviz`) | Live 2D robot twin, MJPEG YOLO feed, scale/pour telemetry, and 3D URDF collision model |
+| 4 | Kettle Spout Tip TCP Geometry | Group §2, §3 / Individual §2D | Diagram from Maritza's `UR10e_Coffee_Pot_Measurements.pdf` + `KETTLE_SPOUT_TIP_IN_TOOL0` (`config.py`) | `37.6 mm` correction between `tool0` and `Kettle_Tip_TCP` enabling stationary-spout rotation |
+| 5 | Cycle Time & Optimization Convergence | Group §4 / Individual §3 | `/home/mullai/fika/optimization_results/cycle_time_and_iterations.png` | Simulated cycle-time reduction from `baseline` (`87.581 s`) to `balanced` (`67.788 s`), `fastest` (`58.366 s`), `coordinated` (`55.375 s`) |
+| 6 | 3D Cartesian Tool0 Paths (Baseline vs. Balanced) | Group §3, §4 / Individual §2B | `/home/mullai/fika/optimization_results/cartesian_paths_3d.png` | Simplified approach/retreat paths preserving all 13 fixed functional targets |
+| 7 | Joint Kinematics & Dynamic Pouring Profiles | Group §3, §4 / Individual §2D | `/home/mullai/fika/optimization_results/joint_kinematics_and_pouring.png` | Minimum-jerk joint trajectories and smooth `Kettle_Tip_TCP` pouring curves |
+| 8 | Autonomous Execution & Fault-Recovery State Machine | Group §2, §3 / Individual §2A, §2C | Draw flowchart from `rviz_hmi_server.py` (`IDLE -> PLANNING -> GRIPPING -> POURING -> SERVING -> COMPLETED` + `wait_for_fault_recovery`) | Closed-loop gating, mid-cycle fault pause/resume, and synchronized `customer_view` states |
+| 9 | Multi-Device Customer HMI & Admin Dashboard | Group §2 / Individual §2E | Screenshot of `http://<ip>:3000/` (Malcom scaffold + Mullainathan sync) & `/dev` Admin Dashboard | Synchronized customer ordering (`90 ml`/`120 ml`), `180 ml` admin gating, and live diagnostics |
+| 10 | High-Fill vs. Mid-Fill Pouring Calibration Curve | Group §4 / Individual §2D, §3 | Plot `04_Quantitative_Results.csv` gross & net rows + `LOOKUP_TABLE_V2` (`pouring.py`) | Conical kettle nonlinearity and high-fill sensitivity (`~45 g/deg` around `960 g`) |
+| 11 | YOLO Pose Vision Verification Output | Group §2, §4 | Capture `http://<ip>:8766/snapshot.jpg` during live detection | Kettle orientation (`-12° ± 15°`), Cup 1 position error (`mm`), and post-`P8` serving check |

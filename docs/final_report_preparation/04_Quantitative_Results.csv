@@ -1,0 +1,152 @@
+category,item,metric,value,unit,mode,conditions_and_notes,evidence_source
+trajectory_profile,baseline,total_cycle_time,87.581,s,simulated,Dec 2 2026 optimizer output (reference 100%),fika_optimized_trajectories.json
+trajectory_profile,baseline,motion_time,76.238,s,simulated,Active trajectory execution time,fika_optimized_trajectories.json
+trajectory_profile,baseline,settling_time,2.640,s,simulated,Closed-loop vibration dampening dwell,fika_optimized_trajectories.json
+trajectory_profile,baseline,gripper_time,2.900,s,simulated,Robotiq 2F-85 open/close transitions,fika_optimized_trajectories.json
+trajectory_profile,baseline,pouring_time,5.000,s,simulated,Pour hold dwell duration,fika_optimized_trajectories.json
+trajectory_profile,baseline,planning_time,0.003,s,simulated,Cached/precomputed trajectory lookup,fika_optimized_trajectories.json
+trajectory_profile,baseline,idle_time,0.800,s,simulated,Inter-pass synchronization overhead,fika_optimized_trajectories.json
+trajectory_profile,baseline,ur10_cartesian_distance,4.998,m,simulated,UR10 Tool0 path length,fika_optimized_trajectories.json
+trajectory_profile,baseline,ur10e_cartesian_distance,4.202,m,simulated,UR10e Tool0 path length,fika_optimized_trajectories.json
+trajectory_profile,baseline,total_cartesian_distance,9.200,m,simulated,Combined UR10 + UR10e Tool0 distance,fika_optimized_trajectories.json
+trajectory_profile,baseline,ur10_joint_travel,14.018,rad,simulated,Sum of absolute joint displacements,fika_optimized_trajectories.json
+trajectory_profile,baseline,ur10e_joint_travel,12.915,rad,simulated,Sum of absolute joint displacements,fika_optimized_trajectories.json
+trajectory_profile,baseline,total_joint_travel,26.933,rad,simulated,Combined UR10 + UR10e joint travel,fika_optimized_trajectories.json
+trajectory_profile,baseline,motion_passes,12,count,simulated,P1..P10b discrete passes,fika_optimized_trajectories.json
+trajectory_profile,baseline,full_stops,25,count,simulated,Zero-velocity stops across cycle,fika_optimized_trajectories.json
+trajectory_profile,baseline,min_clearance,23.8,mm,simulated,PyBullet >=20.0 mm safety threshold,fika_optimized_trajectories.json
+trajectory_profile,baseline,smoothness_cost,0.860,dimensionless,simulated,Jerk/smoothness objective term,fika_optimized_trajectories.json
+trajectory_profile,baseline,objective_j,0.9525,dimensionless,simulated,Composite multi-objective cost,fika_optimized_trajectories.json
+trajectory_profile,conservative,total_cycle_time,78.528,s,simulated,-10.34% vs baseline,fika_optimized_trajectories.json
+trajectory_profile,conservative,motion_time,67.688,s,simulated,-11.21% vs baseline,fika_optimized_trajectories.json
+trajectory_profile,conservative,settling_time,2.640,s,simulated,Same settling budget as baseline,fika_optimized_trajectories.json
+trajectory_profile,conservative,gripper_time,2.900,s,simulated,Same gripper budget as baseline,fika_optimized_trajectories.json
+trajectory_profile,conservative,ur10_cartesian_distance,4.585,m,simulated,-8.26% vs baseline,fika_optimized_trajectories.json
+trajectory_profile,conservative,ur10e_cartesian_distance,3.864,m,simulated,-8.04% vs baseline,fika_optimized_trajectories.json
+trajectory_profile,conservative,total_cartesian_distance,8.449,m,simulated,-8.16% vs baseline,fika_optimized_trajectories.json
+trajectory_profile,conservative,ur10_joint_travel,12.151,rad,simulated,-13.32% vs baseline,fika_optimized_trajectories.json
+trajectory_profile,conservative,ur10e_joint_travel,12.311,rad,simulated,-4.68% vs baseline,fika_optimized_trajectories.json
+trajectory_profile,conservative,total_joint_travel,24.462,rad,simulated,-9.17% vs baseline,fika_optimized_trajectories.json
+trajectory_profile,conservative,full_stops,19,count,simulated,-24.0% vs baseline (simplified waypoints),fika_optimized_trajectories.json
+trajectory_profile,conservative,min_clearance,23.8,mm,simulated,PyBullet >=20.0 mm safety threshold,fika_optimized_trajectories.json
+trajectory_profile,conservative,smoothness_cost,0.760,dimensionless,simulated,Lowest smoothness cost profile,fika_optimized_trajectories.json
+trajectory_profile,conservative,objective_j,0.8385,dimensionless,simulated,-11.97% vs baseline,fika_optimized_trajectories.json
+trajectory_profile,balanced,total_cycle_time,67.788,s,simulated,-22.60% vs baseline (default profile),fika_optimized_trajectories.json
+trajectory_profile,balanced,motion_time,58.298,s,simulated,-23.53% vs baseline,fika_optimized_trajectories.json
+trajectory_profile,balanced,settling_time,1.840,s,simulated,-30.30% vs baseline,fika_optimized_trajectories.json
+trajectory_profile,balanced,gripper_time,2.350,s,simulated,-18.97% vs baseline,fika_optimized_trajectories.json
+trajectory_profile,balanced,ur10_cartesian_distance,4.417,m,simulated,-11.62% vs baseline,fika_optimized_trajectories.json
+trajectory_profile,balanced,ur10e_cartesian_distance,3.751,m,simulated,-10.73% vs baseline,fika_optimized_trajectories.json
+trajectory_profile,balanced,total_cartesian_distance,8.168,m,simulated,-11.22% vs baseline,fika_optimized_trajectories.json
+trajectory_profile,balanced,ur10_joint_travel,11.830,rad,simulated,-15.61% vs baseline,fika_optimized_trajectories.json
+trajectory_profile,balanced,ur10e_joint_travel,11.801,rad,simulated,-8.63% vs baseline,fika_optimized_trajectories.json
+trajectory_profile,balanced,total_joint_travel,23.631,rad,simulated,-12.26% vs baseline,fika_optimized_trajectories.json
+trajectory_profile,balanced,full_stops,19,count,simulated,-24.0% vs baseline,fika_optimized_trajectories.json
+trajectory_profile,balanced,min_clearance,23.9,mm,simulated,PyBullet >=20.0 mm safety threshold,fika_optimized_trajectories.json
+trajectory_profile,balanced,smoothness_cost,0.980,dimensionless,simulated,Balanced speed-smoothness trade-off,fika_optimized_trajectories.json
+trajectory_profile,balanced,objective_j,0.8093,dimensionless,simulated,Lowest overall composite cost J,fika_optimized_trajectories.json
+trajectory_profile,fastest,total_cycle_time,58.366,s,simulated,-33.36% vs baseline (speed ceiling 0.65),fika_optimized_trajectories.json
+trajectory_profile,fastest,motion_time,49.476,s,simulated,-35.10% vs baseline,fika_optimized_trajectories.json
+trajectory_profile,fastest,settling_time,1.240,s,simulated,-53.03% vs baseline,fika_optimized_trajectories.json
+trajectory_profile,fastest,gripper_time,2.350,s,simulated,-18.97% vs baseline,fika_optimized_trajectories.json
+trajectory_profile,fastest,total_cartesian_distance,8.168,m,simulated,UR10 4.417 m + UR10e 3.751 m,fika_optimized_trajectories.json
+trajectory_profile,fastest,total_joint_travel,23.631,rad,simulated,UR10 11.830 rad + UR10e 11.801 rad,fika_optimized_trajectories.json
+trajectory_profile,fastest,full_stops,19,count,simulated,-24.0% vs baseline,fika_optimized_trajectories.json
+trajectory_profile,fastest,min_clearance,23.9,mm,simulated,PyBullet >=20.0 mm safety threshold,fika_optimized_trajectories.json
+trajectory_profile,fastest,smoothness_cost,1.520,dimensionless,simulated,Higher acceleration at 0.65 speed,fika_optimized_trajectories.json
+trajectory_profile,fastest,objective_j,0.8344,dimensionless,simulated,-12.40% vs baseline,fika_optimized_trajectories.json
+trajectory_profile,coordinated,total_cycle_time,55.375,s,simulated,-36.77% vs baseline (4 staggered dual-arm overlaps),fika_optimized_trajectories.json
+trajectory_profile,coordinated,motion_time,46.685,s,simulated,-38.76% vs baseline,fika_optimized_trajectories.json
+trajectory_profile,coordinated,settling_time,1.040,s,simulated,-60.61% vs baseline,fika_optimized_trajectories.json
+trajectory_profile,coordinated,gripper_time,2.350,s,simulated,-18.97% vs baseline,fika_optimized_trajectories.json
+trajectory_profile,coordinated,total_cartesian_distance,8.168,m,simulated,UR10 4.417 m + UR10e 3.751 m,fika_optimized_trajectories.json
+trajectory_profile,coordinated,total_joint_travel,23.631,rad,simulated,UR10 11.830 rad + UR10e 11.801 rad,fika_optimized_trajectories.json
+trajectory_profile,coordinated,full_stops,19,count,simulated,-24.0% vs baseline,fika_optimized_trajectories.json
+trajectory_profile,coordinated,min_clearance,23.9,mm,simulated,PyBullet >=20.0 mm safety threshold,fika_optimized_trajectories.json
+trajectory_profile,coordinated,smoothness_cost,1.660,dimensionless,simulated,4 dual-arm overlap windows,fika_optimized_trajectories.json
+trajectory_profile,coordinated,objective_j,0.8387,dimensionless,simulated,-11.95% vs baseline,fika_optimized_trajectories.json
+waypoint_audit,recorded_30_waypoints,waypoint_count,30,count,physical_recorded,Taught by David & Safwan (Dec 1 2026),optimization_results/waypoint_analysis.json
+waypoint_audit,recorded_30_waypoints,fixed_functional_targets,13,count,simulated_audit,Preserved identically across all profiles,fika_trajectory_optimization_report.md
+waypoint_audit,recorded_30_waypoints,min_clearance_across_poses,23.8,mm,simulated,Minimum clearance across all 30 poses,optimization_results/waypoint_analysis.json
+waypoint_audit,recorded_30_waypoints,max_clearance_across_poses,25.7,mm,simulated,Internal/table clearance across poses,optimization_results/waypoint_analysis.json
+physical_cycle_time,coordinated_50pct_120ml,measured_cycle_time,126.81,s,physical,50% speed + settling + vision/scale + 5s pickup dwell,2026-12-03 live telemetry
+physical_cycle_time,coordinated_90ml_faulted,measured_cycle_time,105.20,s,physical,Faulted at verify_cup_returned before P8 retreat reorder,2026-12-03 live telemetry
+physical_cycle_time,coordinated_90ml_with_pause,measured_cycle_time,261.36,s,physical,Included manual vision check pause during commissioning,2026-12-03 console log
+pouring_calibration,kettle_spout_tcp_offset,translation_correction,37.6,mm,physical,Corrected [-0.17675 0.04026 0.17411] m in tool0,fika_autonomous_core/config.py
+pouring_calibration,earlier_90ml_run,cup_gross_weight,88.8,g,physical,Gross cup+coffee weight (empty cup mass included),docs/FIKA_PROGRESS_AND_REMAINING_WORK.md
+pouring_calibration,earlier_120ml_run,cup_gross_weight,117.3,g,physical,Gross cup+coffee weight (empty cup mass included),docs/FIKA_PROGRESS_AND_REMAINING_WORK.md
+pouring_calibration,backup_120ml_unoffset,cup_gross_weight,94.5,g,physical,Gross cup+coffee; kettle net=637.7g angle=-72.85deg offset=0.0,2026-12-03 physical test log
+pouring_calibration,backup_120ml_offset18,cup_gross_weight,125.0,g,physical,Gross cup+coffee; kettle net=534.6g angle=-80.84deg offset=-1.8deg,2026-12-03 physical test log
+pouring_calibration,backup_90ml_highfill,cup_gross_weight,80.8,g,physical,Gross cup+coffee; kettle net=955.6g angle=-51.62deg offset=-1.8deg,2026-12-03 physical test log
+pouring_calibration,main_120ml_highfill_52deg,kettle_net_dispensed,0.0,g,physical,Net dispensed mass; kettle net=963.6g angle=52.16deg (below pour onset),2026-12-03 live telemetry
+pouring_calibration,main_120ml_highfill_56deg,kettle_net_dispensed,60.0,g,physical,Net dispensed (kettle 1584g->1524g); cup gross=67.0g,2026-12-03 physical test log
+pouring_calibration,main_90ml_highfill_58deg,cup_gross_weight,196.3,g,physical,Gross cup+coffee; kettle net=963.6g angle=58.84deg (high-fill surge),2026-12-03 live telemetry
+pouring_calibration,recalibrated_90ml_highfill,computed_pour_angle,55.74,deg,computed,Post-2026-12-08 anchor update at net=963.6g (pending physical trial),fika_autonomous_core/pouring.py
+pouring_calibration,recalibrated_120ml_highfill,computed_pour_angle,57.22,deg,computed,Post-2026-12-08 anchor update at net=963.6g (pending physical trial),fika_autonomous_core/pouring.py
+pouring_calibration,dec08_empty_cup_mass,empty_cup_weight,8.6,g,physical,Derived from 156.9g cup gross - 148.3g kettle dispensed,2026-12-08 physical test log
+pouring_calibration,dec08_90ml_838g_6150deg,cup_gross_weight,159.3,g,physical,net=838.1g (1458.1g gross) angle=61.50deg (90ml overpour),2026-12-08 physical test log
+pouring_calibration,dec08_846g_6122deg,kettle_net_dispensed,148.3,g,physical,net=846.4g (1466.4g gross) angle=61.22deg cup_gross=156.9g,2026-12-08 physical test log
+pouring_calibration,dec08_90ml_824g_6009deg,kettle_net_dispensed,134.8,g,physical,net=824.8g (1444.8g->1310.0g) angle=60.09deg cup_gross=137.8g,2026-12-08 physical test log
+pouring_calibration,dec08_90ml_827g_5846deg,kettle_net_dispensed,81.1,g,physical,net=827.7g (1447.7g->1366.6g) angle=58.46deg cup_gross=87.5g,2026-12-08 physical test log
+pouring_calibration,dec08_90ml_820g_5912deg,kettle_net_dispensed,91.4,g,physical,VALIDATED 90ml: net=820.1g (1440.1g->1348.7g) angle=59.12deg cup_gross=104.6g,2026-12-08 physical test log
+pouring_calibration,dec08_120ml_724g_6710deg,cup_gross_weight,140.5,g,physical,net=724.5g (1344.5g->1234.5g) angle=67.10deg kettle_dispensed=110.0g,2026-12-08 physical test log
+pouring_calibration,dec08_120ml_735g_6657deg,kettle_net_dispensed,130.3,g,physical,net=735.7g (1355.7g->1225.4g) angle=66.57deg cup_gross=133.5g,2026-12-08 physical test log
+pouring_calibration,dec08_120ml_721g_calibrated,cup_gross_weight,130.0,g,physical,VALIDATED 120ml: net=721.2g (1341.2g gross) ~120-121.4g net in cup,2026-12-08 physical test log
+gripper_config,robotiq_2f85,open_position,0.0094,rad,physical_recorded,Full open position for cup approach,fika_autonomous_core/config.py
+gripper_config,robotiq_2f85,kettle_approach_position,0.4518,rad,physical_recorded,Pre-grasp kettle opening,fika_autonomous_core/config.py
+gripper_config,robotiq_2f85,kettle_release_position,0.3890,rad,physical_recorded,Clearance release opening to avoid kettle body impact,fika_autonomous_core/config.py
+gripper_config,robotiq_2f85,kettle_close_position,0.6055,rad,physical_recorded,Closed kettle handle grasp position,fika_autonomous_core/config.py
+gripper_config,robotiq_2f85,cup_close_position,0.1757,rad,physical_recorded,Closed disposable cup grasp position,fika_autonomous_core/config.py
+vision_config,c922_yolo_pose,kettle_position_tolerance,25.0,mm,configured,Max XY deviation from (320.0 165.0) mm,fika_autonomous_core/vision_bridge.py
+vision_config,c922_yolo_pose,kettle_orientation_tolerance,15.0,deg,configured,Max angular deviation from -12.0 deg,fika_autonomous_core/vision_bridge.py
+vision_config,c922_yolo_pose,confidence_threshold,80.0,percent,configured,Minimum YOLO detection confidence,fika_autonomous_core/vision_bridge.py
+automated_test_case,test_offline_system_audit,test_srdf_acm_zero_inter_robot_exemptions,PASS,status,simulated,Verifies zero inter-robot ACM exemptions in workcell_urdf.srdf (7/7 post-pouring edit),tests/test_offline_system_audit.py
+automated_test_case,test_offline_system_audit,test_tool0_vs_tcp_offset_and_task_frames,PASS,status,simulated,Verifies tool0 vs Kettle_Tip_TCP 37.6mm offset and task frames (7/7 post-pouring edit),tests/test_offline_system_audit.py
+automated_test_case,test_offline_system_audit,test_execution_verifier_convergence_and_settling,PASS,status,simulated,Verifies ExecutionVerifier joint/Cartesian convergence & velocity settling gates,tests/test_offline_system_audit.py
+automated_test_case,test_offline_system_audit,test_gripper_verifier_and_premature_transition_prevention,PASS,status,simulated,Verifies GripperVerifier contact gating and blocks premature transitions,tests/test_offline_system_audit.py
+automated_test_case,test_offline_system_audit,test_spout_tip_tcp_invariance_during_pouring,PASS,status,simulated,Verifies Kettle_Tip_TCP remains stationary during -Y pouring rotation,tests/test_offline_system_audit.py
+automated_test_case,test_offline_system_audit,test_inter_robot_20mm_minimum_clearance,PASS,status,simulated,Verifies >=20.0 mm dual-robot separation across trajectories,tests/test_offline_system_audit.py
+automated_test_case,test_offline_system_audit,test_vision_bridge_gating,PASS,status,simulated,Verifies StationVisionBridge kettle/cup/serving-hatch gating logic,tests/test_offline_system_audit.py
+automated_test_case,test_simulation_parity,test_gripper_contact_and_empty_air_failure,PASS,status,simulated,Verifies simulated grasp contact vs empty-air failure rejection (passed post-gripper fix),tests/test_simulation_parity.py
+automated_test_case,test_simulation_parity,test_vision_modes_and_failure_injection,PASS,status,simulated,Verifies Mode A/B/C switching & vision failure injection (passed in 32/32 full run),tests/test_simulation_parity.py
+automated_test_case,test_simulation_parity,test_scale_liquid_transfer_multi_order_persistence,PASS,status,simulated,Verifies ESP32 scale driver liquid depletion across multi-order cycles (passed in 32/32 run),tests/test_simulation_parity.py
+automated_test_case,test_simulation_parity,test_scale_failure_injection,PASS,status,simulated,Verifies scale comm/invalid/unstable failure rejection (passed in 32/32 full run),tests/test_simulation_parity.py
+automated_test_case,test_simulation_parity,test_simulation_reset_lifecycle,PASS,status,simulated,Verifies workcell reset restores kettle/cups/grippers to initial state (passed in 32/32 run),tests/test_simulation_parity.py
+automated_test_case,test_simulation_parity,test_supervisor_step_mode_and_reset,PASS,status,simulated,Verifies step-by-step commissioning gate and reset (passed in 32/32 full run),tests/test_simulation_parity.py
+automated_test_case,test_simulation_parity,test_full_autonomous_order_cycle,PASS,status,simulated,Verifies full end-to-end cycle incl. P8 retreat before verify_cup_returned (65.67s),tests/test_simulation_parity.py
+automated_test_case,test_trajectory_optimization,test_waypoint_classification_and_fixed_targets,PASS,status,simulated,Verifies 30-waypoint classification & 13 fixed target preservation (passed in 32/32 run),tests/test_trajectory_optimization.py
+automated_test_case,test_trajectory_optimization,test_cached_profile_revalidation,PASS,status,simulated,Verifies cached profile PyBullet collision revalidation (passed in 32/32 run),tests/test_trajectory_optimization.py
+automated_test_case,test_trajectory_optimization,test_order_cycle_profiles_and_cup_sizes[balanced-small-90.0],PASS,status,simulated,Verifies full cycle under balanced profile for 90ml small cup (passed in 32/32 run),tests/test_trajectory_optimization.py
+automated_test_case,test_trajectory_optimization,test_order_cycle_profiles_and_cup_sizes[balanced-medium-120.0],PASS,status,simulated,Verifies full cycle under balanced profile for 120ml medium cup (passed in 32/32 run),tests/test_trajectory_optimization.py
+automated_test_case,test_trajectory_optimization,test_order_cycle_profiles_and_cup_sizes[balanced-large-180.0],PASS,status,simulated,Verifies full cycle under balanced profile for 180ml large cup (passed in 32/32 run),tests/test_trajectory_optimization.py
+automated_test_case,test_trajectory_optimization,test_order_cycle_profiles_and_cup_sizes[fastest-medium-120.0],PASS,status,simulated,Verifies full cycle under fastest profile for 120ml medium cup (passed in 32/32 run),tests/test_trajectory_optimization.py
+automated_test_case,test_trajectory_optimization,test_order_cycle_profiles_and_cup_sizes[coordinated-medium-120.0],PASS,status,simulated,Verifies dual-arm coordinated cycle for 120ml medium cup (passed in 32/32 run),tests/test_trajectory_optimization.py
+automated_test_case,test_trajectory_optimization,test_consecutive_orders_and_varying_kettle_weights,PASS,status,simulated,Verifies consecutive orders with depleting kettle mass (passed in 32/32 run),tests/test_trajectory_optimization.py
+automated_test_case,test_trajectory_optimization,test_failure_rejections_under_optimized_profile[missing_kettle],PASS,status,simulated,Verifies pre-order missing kettle rejection (5/5 failure suite post-fault-recovery edit),tests/test_trajectory_optimization.py
+automated_test_case,test_trajectory_optimization,test_failure_rejections_under_optimized_profile[missing_cup],PASS,status,simulated,Verifies pre-order missing cup rejection (5/5 failure suite post-fault-recovery edit),tests/test_trajectory_optimization.py
+automated_test_case,test_trajectory_optimization,test_failure_rejections_under_optimized_profile[stale_vision],PASS,status,simulated,Verifies pre-order stale vision rejection (5/5 failure suite post-fault-recovery edit),tests/test_trajectory_optimization.py
+automated_test_case,test_trajectory_optimization,test_failure_rejections_under_optimized_profile[insufficient_coffee],PASS,status,simulated,Verifies pre-order insufficient coffee rejection (5/5 failure suite post-fault-recovery edit),tests/test_trajectory_optimization.py
+automated_test_case,test_trajectory_optimization,test_failure_rejections_under_optimized_profile[scale_comm],PASS,status,simulated,Verifies pre-order scale comm failure rejection (5/5 failure suite post-fault-recovery edit),tests/test_trajectory_optimization.py
+automated_test_case,test_hmi_and_launchers,test_controller_lock_mutual_exclusion,PASS,status,simulated,Verifies System A vs System B controller lock mutual exclusion (6/6 HMI suite),tests/test_hmi_and_launchers.py
+automated_test_case,test_hmi_and_launchers,test_backup_hmi_sizes_and_50s_completion_gating,PASS,status,simulated,Verifies backup HMI 90/120ml restriction & 50s+DONE gating (6/6 HMI suite),tests/test_hmi_and_launchers.py
+automated_test_case,test_hmi_and_launchers,test_launchers_help_and_permissions,PASS,status,simulated,Verifies launch_fika_main.sh & launch_fika_backup.sh CLI flags/permissions (6/6 HMI suite),tests/test_hmi_and_launchers.py
+automated_test_case,test_hmi_and_launchers,test_supervisor_180ml_rejection_and_command_ack,PASS,status,simulated,Verifies default 180ml rejection & persisted admin toggle + command_ack (6/6 HMI suite),tests/test_hmi_and_launchers.py
+automated_test_case,test_hmi_and_launchers,test_multi_client_global_sync_race_and_completion,PASS,status,simulated,Verifies 3-client WS race & late-joiner sync & 5s completion reset (6/6 HMI suite),tests/test_hmi_and_launchers.py
+automated_test_case,test_hmi_and_launchers,test_backup_session_manager_50s_and_multi_client,PASS,status,simulated,Verifies BackupSessionManager 50s timer & multi-client state sync (6/6 HMI suite),tests/test_hmi_and_launchers.py
+automated_test_case,test_backup_bridge,test_scale_hmi_bridge_and_colleague_subscriber,PASS,status,simulated,Verifies TCP :9876 & HTTP :9877 & WS :8765 backup bridge pub/sub (7/7 backup suite),polyscope_backup_bridge/test_backup_bridge.py
+automated_tests_summary,current_total_suite,total_collected_tests,34,count,simulated,7+7+13+6+1=34 (earlier 32/32 full run predated 2 new sync tests),tests/ + polyscope_backup_bridge/
+physical_cycle_time,coordinated_85pct_pendant,measured_cycle_time_range,89.67-97.76,s,physical,11 completed trials at 60% SW / 85% pendant (min 89.67s max 97.76s mean 95.25s),docs/final_report_preparation/Dec11_Autonomous_Physical_Evaluation.csv
+physical_cycle_time,coordinated_100pct_pendant,measured_cycle_time_range,84.80-91.46,s,physical,17 completed trials at 60% SW / 100% pendant (min 84.80s max 91.46s mean 87.61s),docs/final_report_preparation/Dec11_Autonomous_Physical_Evaluation.csv
+pouring_calibration,dec11_982g_120ml_highfill,cup_gross_weight,120.5,g,physical,VALIDATED 120ml high-fill: net=982.8g angle=53.76deg dispensed=127.2g (+7.2g),docs/final_report_preparation/Dec11_Autonomous_Physical_Evaluation.csv
+pouring_calibration,dec11_982g_90ml_highfill,cup_gross_weight,99.5,g,physical,VALIDATED 90ml high-fill: net=982.9g angle=52.15deg dispensed=106.1g (+16.1g),docs/final_report_preparation/Dec11_Autonomous_Physical_Evaluation.csv
+pouring_calibration,dec11_876g_90ml_midhigh,cup_gross_weight,90.9,g,physical,VALIDATED 90ml: net=876.7g angle=57.63deg dispensed=97.6g (+7.6g),docs/final_report_preparation/Dec11_Autonomous_Physical_Evaluation.csv
+pouring_calibration,dec11_876g_120ml_midhigh,cup_gross_weight,124.0,g,physical,VALIDATED 120ml: net=876.7g angle=60.42deg hold=3.60s dispensed=130.1g (+10.1g),docs/final_report_preparation/Dec11_Autonomous_Physical_Evaluation.csv
+pouring_calibration,dec11_746g_120ml_repeat1,cup_gross_weight,129.6,g,physical,VALIDATED 120ml: net=746.9g angle=67.12deg dispensed=135.6g (+15.6g),docs/final_report_preparation/Dec11_Autonomous_Physical_Evaluation.csv
+pouring_calibration,dec11_746g_120ml_repeat2,cup_gross_weight,130.6,g,physical,VALIDATED 120ml: net=746.4g angle=67.10deg dispensed=136.3g (+16.3g),docs/final_report_preparation/Dec11_Autonomous_Physical_Evaluation.csv
+pouring_calibration,dec11_746g_90ml,cup_gross_weight,86.6,g,physical,VALIDATED 90ml: net=746.2g angle=65.78deg hold=6.22s dispensed=91.8g (+1.8g),docs/final_report_preparation/Dec11_Autonomous_Physical_Evaluation.csv
+pouring_calibration,dec11_610g_120ml,cup_gross_weight,129.2,g,physical,VALIDATED 120ml: net=610.3g angle=76.03deg dispensed=134.6g (+14.6g),docs/final_report_preparation/Dec11_Autonomous_Physical_Evaluation.csv
+pouring_calibration,dec11_610g_90ml,cup_gross_weight,92.8,g,physical,VALIDATED 90ml: net=610.0g angle=73.41deg hold=4.21s dispensed=98.5g (+8.5g),docs/final_report_preparation/Dec11_Autonomous_Physical_Evaluation.csv
+pouring_calibration,dec11_511g_120ml,cup_gross_weight,120.0,g,physical,VALIDATED 120ml: net=511.7g angle=82.35deg dispensed=125.7g (+5.7g),docs/final_report_preparation/Dec11_Autonomous_Physical_Evaluation.csv
+pouring_calibration,dec11_386g_90ml,cup_gross_weight,90.9,g,physical,VALIDATED 90ml: net=386.3g angle=89.54deg dispensed=96.9g (+6.9g),docs/final_report_preparation/Dec11_Autonomous_Physical_Evaluation.csv
+pouring_calibration,dec11_289g_120ml_pre_adj,cup_gross_weight,113.3,g,physical,net=289.4g angle=99.84deg dispensed=119.2g (-0.8g); raised to 101.04deg pending retest,docs/final_report_preparation/Dec11_Autonomous_Physical_Evaluation.csv
+pouring_calibration,dec11_170g_90ml_pre_adj,cup_gross_weight,78.7,g,physical,net=170.5g angle=108.18deg dispensed=84.8g (-5.2g); raised to 110.39deg pending retest,docs/final_report_preparation/Dec11_Autonomous_Physical_Evaluation.csv

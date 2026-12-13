@@ -1,0 +1,43 @@
+# ROS 2 / colcon build artifacts
+build/
+install/
+log/
+fika_ws/build/
+fika_ws/install/
+fika_ws/log/
+COLCON_IGNORE
+
+# Python environments & caches
+.venv/
+.venv_linux/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# Node / Nuxt HMI build & dependencies
+node_modules/
+.nuxt/
+.output/
+dist/
+
+# PlatformIO / ESP32 build artifacts
+.pio/
+
+# Secrets & local environment overrides
+.env
+.env.local
+.env.*.local
+
+# Runtime logs, lockfiles & temporary archives
+*.log
+*.zip
+/tmp/
+
+# OS & editor clutter
+.DS_Store
+__MACOSX/
+*.swp
+*~

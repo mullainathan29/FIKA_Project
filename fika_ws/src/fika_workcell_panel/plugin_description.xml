@@ -1,0 +1,9 @@
+<library path="fika_workcell_panel">
+  <class name="fika_workcell_panel/FikaWorkcellPanel"
+         type="fika_workcell_panel::FikaWorkcellPanel"
+         base_class_type="rviz_common::Panel">
+    <description>
+      FIKA Workcell Real-Time Telemetry, Liquid Gauge, and Control Overlay Panel.
+    </description>
+  </class>
+</library>

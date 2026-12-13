@@ -1,0 +1,1 @@
+/home/mullai/fika/fika_ws/src/workcell_urdf/scripts/record_workcell_waypoints.py

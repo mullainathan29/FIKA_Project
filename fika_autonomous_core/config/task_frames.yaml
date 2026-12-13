@@ -1,0 +1,185 @@
+# FIKA Dual-Robot Coffee Serving System - Task Frames & Coordinate Transformations
+# Reference Frame: workcell_link (World Frame)
+# All Cartesian units are in meters (position) and quaternion [x, y, z, w] (orientation).
+# Angles are in radians unless otherwise noted.
+
+version: "2.0.0"
+updated_at: "2026-11-30"
+
+# ==============================================================================
+# 1. Physical Robot Mounting Bases (relative to workcell_link)
+# ==============================================================================
+robot_mounts:
+  ur10:
+    link_name: "ur10_link"
+    base_link: "ur10_base_link"
+    xyz: [-0.970, -0.086, 0.000]
+    rpy_deg: [0.0, 0.0, -90.0]
+    rpy_rad: [0.0, 0.0, -1.57079632679]
+    description: "UR10 Robot B (Mug handling arm), rotated 90 deg clockwise around Z"
+  ur10e:
+    link_name: "ur10e_link"
+    base_link: "ur10e_base_link"
+    xyz: [-0.14843, -0.67750, 0.000]
+    rpy_deg: [0.0, 0.0, 90.0]
+    rpy_rad: [0.0, 0.0, 1.57079632679]
+    plate_offset_z: 0.0225
+    description: "UR10e Robot A (Kettle arm), mounted on 22.5 mm Vention ST-RB-001-0008 plate, rotated 90 deg CCW around Z"
+
+# ==============================================================================
+# 2. Tool Offset Definitions (Crucial: Resolves 145mm tool0 vs TCP discrepancy)
+# ==============================================================================
+# Note: Physical waypoints in fika_recorded_waypoints.json were recorded in the
+# tool0 flange frame. The Robotiq 2F-85 finger contact center is located at TCP (+145 mm along tool0 Z).
+tool_offsets:
+  ur10_tcp_in_tool0:
+    xyz: [0.000, 0.000, 0.145]
+    rpy: [0.0, 0.0, 0.0]
+    gripper_rotation_rad: 1.57079632679  # Robotiq mount rotated 90 deg around Z
+    description: "Gripper TCP 145mm from tool0 flange along Z"
+  ur10e_tcp_in_tool0:
+    xyz: [0.000, 0.000, 0.145]
+    rpy: [0.0, 0.0, 0.0]
+    gripper_rotation_rad: 0.0           # Robotiq mount aligned with tool0
+    description: "Gripper TCP 145mm from tool0 flange along Z"
+  kettle_spout_tip_in_tool0:
+    xyz: [-0.16104, 0.07044, 0.19018]
+    rpy: [0.0, 0.0, 0.0]
+    description: "Fixed pivot center of kettle spout tip in UR10e tool0 frame during grasp"
+  cup_center_in_tool0:
+    xyz: [0.0465, 0.000, 0.13165]
+    quat: [0.0, 0.70710678, 0.0, -0.70710678]
+    description: "Cup geometric center between UR10 Robotiq finger pads"
+
+# ==============================================================================
+# 3. Workcell Stations (Nominal Cartesian coordinates in workcell_link)
+# ==============================================================================
+stations:
+  scale_plate:
+    xyz: [-0.435, 0.182, 0.005]
+    rpy: [0.0, 0.0, 0.0]
+  kettle_station:
+    xyz: [-0.435, 0.182, 0.021]
+    rpy: [0.0, 0.0, 0.0]
+  cup_dispenser:
+    slot_1: [-0.205, 0.062, 0.021]
+    slot_2: [-0.205, 0.182, 0.021]
+    slot_3: [-0.205, 0.302, 0.021]
+  serving_plate:
+    slot_1: [-0.1692, 0.0209, 0.1066]
+    hatch: [-0.700, -0.450, 0.021]
+
+# ==============================================================================
+# 4. Kettle Handling Task Frames (UR10e)
+# ==============================================================================
+kettle_frames:
+  safe_pickup_approach:
+    tool0_pos: [-0.5352, -0.1389, 0.1362]
+    tcp_pos: [-0.5282, 0.0059, 0.1392]
+    nominal_joints_rad: [-2.08586, -2.0237, -2.18499, -2.02889, -0.46714, -0.00706]
+    gripper_target: 0.0094
+    linear_motion: false
+  kettle_grasp:
+    tool0_pos: [-0.5342, 0.0013, 0.1382]
+    tcp_pos: [-0.5272, 0.1461, 0.1412]
+    nominal_joints_rad: [-2.27665, -2.13421, -1.95962, -2.15568, -0.65785, 0.00709]
+    gripper_target: 0.5867
+    linear_motion: true
+  kettle_lift:
+    tool0_pos: [-0.5341, 0.0010, 0.1628]
+    tcp_pos: [-0.5271, 0.1458, 0.1658]
+    nominal_joints_rad: [-2.27634, -2.09901, -1.95523, -2.19534, -0.65752, 0.00706]
+    gripper_target: 0.5867
+    linear_motion: true
+  kettle_pre_pour:
+    tool0_pos: [-0.6392, -0.5682, 0.2079]
+    tcp_pos: [-0.6667, -0.4258, 0.2056]
+    spout_tip_pos: [-0.7717, -0.2564, 0.2194]
+    nominal_joints_rad: [-1.17923, -1.7517, -2.37624, -2.07518, 0.20158, 0.15407]
+    gripper_target: 0.5867
+    linear_motion: false
+  kettle_pour_tilt:
+    tool0_pos: [-0.6089, -0.5702, 0.2940]
+    tcp_pos: [-0.6285, -0.4284, 0.3169]
+    spout_tip_pos: [-0.6946, -0.2616, 0.4048]
+    nominal_joints_rad: [-1.15336, -1.72202, -2.27016, -2.81557, 0.32096, 1.4492]
+    gripper_target: 0.5867
+    tilt_axis: "y"
+    tilt_angle_deg: 12.0
+    linear_motion: false
+  kettle_drop_safe:
+    tool0_pos: [-0.5344, 0.0086, 0.1667]
+    tcp_pos: [-0.5284, 0.1535, 0.1657]
+    nominal_joints_rad: [-2.28555, -2.10161, -1.93006, -2.26303, -0.67351, 0.02383]
+    gripper_target: 0.5867
+    linear_motion: true
+  kettle_drop:
+    tool0_pos: [-0.5344, 0.0090, 0.1384]
+    tcp_pos: [-0.5284, 0.1539, 0.1374]
+    nominal_joints_rad: [-2.28597, -2.14117, -1.93538, -2.21804, -0.6739, 0.02376]
+    gripper_target: 0.0094
+    linear_motion: true
+
+# ==============================================================================
+# 5. Cup Handling Task Frames (UR10)
+# ==============================================================================
+cup_frames:
+  cup1_approach:
+    tool0_pos: [-0.1543, -0.0909, 0.1052]
+    tcp_pos: [-0.1994, 0.0469, 0.1046]
+    nominal_joints_rad: [-1.49082, -2.27396, -1.57855, -2.3881, 2.90735, 4.69413]
+    gripper_target: 0.0094
+    linear_motion: false
+  cup1_grasp:
+    tool0_pos: [-0.1692, 0.0209, 0.1066]
+    tcp_pos: [-0.2343, 0.1504, 0.1047]
+    nominal_joints_rad: [-1.35100, -2.25827, -1.60396, -2.34263, 2.8966, 4.72917]
+    gripper_target: 0.1757
+    linear_motion: true
+  cup1_lift:
+    tool0_pos: [-0.1695, 0.0207, 0.2059]
+    tcp_pos: [-0.2346, 0.1502, 0.2039]
+    nominal_joints_rad: [-1.35121, -2.15954, -1.56347, -2.48243, 2.89728, 4.72859]
+    gripper_target: 0.1757
+    linear_motion: true
+  cup1_safe_pour:
+    tool0_pos: [-0.1711, -0.1783, 0.2031]
+    tcp_pos: [-0.3141, -0.2011, 0.1952]
+    nominal_joints_rad: [-1.47825, -2.23460, -1.43048, -2.56424, 1.50782, 4.7045]
+    gripper_target: 0.1757
+    linear_motion: false
+  cup1_pour:
+    tool0_pos: [-0.3204, -0.2695, 0.1938]
+    tcp_pos: [-0.4564, -0.3152, 0.1727]
+    nominal_joints_rad: [-1.56351, -2.02662, -1.78625, -2.31887, 1.25965, 4.70443]
+    gripper_target: 0.1757
+    linear_motion: true
+  cup1_safe_serving:
+    tool0_pos: [-0.1188, -0.0800, 0.2068]
+    tcp_pos: [-0.1839, 0.0495, 0.2049]
+    nominal_joints_rad: [-1.47693, -2.23877, -1.42321, -2.56866, 2.77158, 4.70308]
+    gripper_target: 0.1757
+    linear_motion: false
+  cup1_served:
+    tool0_pos: [-0.1692, 0.0209, 0.1066]
+    tcp_pos: [-0.2343, 0.1504, 0.1047]
+    nominal_joints_rad: [-1.35099, -2.25828, -1.60396, -2.34264, 2.89667, 4.72919]
+    gripper_target: 0.0094
+    linear_motion: true
+
+# ==============================================================================
+# 6. Safety Constraints & Verification Tolerances
+# ==============================================================================
+safety_tolerances:
+  min_inter_robot_clearance_m: 0.020    # 20 mm strictly enforced inter-robot margin
+  min_table_clearance_m: 0.010          # 10 mm table clearance margin
+  max_joint_error_rad: 0.015            # 0.015 rad (~0.85 deg) maximum joint error
+  max_cartesian_error_m: 0.008          # 8 mm maximum Cartesian positioning error
+  max_orientation_error_rad: 0.030      # 0.030 rad maximum orientation error
+  settling_velocity_threshold_rad_s: 0.005 # Joint velocity dampening threshold
+  settling_period_s: 0.40               # Required duration of dampening before state advance
+  feedback_freshness_timeout_s: 0.25    # Maximum age of sensor/state feedback before faulting
+  gripper_travel_timeout_s: 3.0         # Maximum time allowed for gripper action
+  gripper_kettle_expected_rad: 0.5867   # Expected Robotiq grasp joint position for kettle
+  gripper_cup_expected_rad: 0.1757      # Expected Robotiq grasp joint position for cup
+  gripper_position_tolerance_rad: 0.08  # Tolerated grasp position range

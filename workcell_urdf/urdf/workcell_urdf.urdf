@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<robot name="workcell_urdf">
+
+  <!-- World Frame -->
+  <link name="world" />
+
+  <!-- Joint connecting World to Workcell -->
+  <joint name="world_to_workcell" type="fixed">
+    <parent link="world" />
+    <child link="workcell_link" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+
+  <!-- Base Workcell Link -->
+  <link name="workcell_link">
+    <inertial>
+      <origin xyz="-0.5938 -0.3857 -0.0520" rpy="0 0 0" />
+      <mass value="34.522" />
+      <inertia ixx="2.6264" ixy="-2.456e-06" ixz="1.2686e-05" iyy="5.2792" iyz="0.002757" izz="6.665" />
+    </inertial>
+    <visual>
+      <origin xyz="1.52607 0.81141 -1.55326" rpy="0 0 3.14159265359" />
+      <geometry>
+        <mesh filename="package://workcell_urdf/meshes/workcell_link.STL" />
+      </geometry>
+      <material name="workcell_metal">
+        <color rgba="0.792 0.820 0.933 1.0" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="1.52607 0.81141 -1.55326" rpy="0 0 3.14159265359" />
+      <geometry>
+        <mesh filename="package://workcell_urdf/meshes/workcell_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- Camera Link & Joint -->
+  <link name="camera_link" />
+  <joint name="camera_joint" type="fixed">
+    <origin xyz="-0.309 0.1485 0.4649" rpy="3.1416 0 3.1416" />
+    <parent link="workcell_link" />
+    <child link="camera_link" />
+    <axis xyz="0 0 0" />
+  </joint>
+
+  <!-- UR10e Base Mount & Joint -->
+  <link name="ur10e_link" />
+  <joint name="ur10e_basemount" type="fixed">
+    <origin xyz="-0.14843 -0.6775 0" rpy="0 0 0" />
+    <parent link="workcell_link" />
+    <child link="ur10e_link" />
+    <axis xyz="0 0 0" />
+  </joint>
+
+  <!-- UR10 Base Mount & Joint -->
+  <link name="ur10_link" />
+  <joint name="ur10_basemount" type="fixed">
+    <origin xyz="-0.97 -0.086 0" rpy="0 0 0" />
+    <parent link="workcell_link" />
+    <child link="ur10_link" />
+    <axis xyz="0 0 0" />
+  </joint>
+
+  <!-- Kettle Link & Joint -->
+  <link name="kettle_link" />
+  <joint name="kettle_joint" type="fixed">
+    <origin xyz="-0.435 0.182 0.021" rpy="0 0 0" />
+    <parent link="workcell_link" />
+    <child link="kettle_link" />
+    <axis xyz="0 0 0" />
+  </joint>
+
+  <!-- Cup 1 Link & Joint -->
+  <link name="cup1_link" />
+  <joint name="cup1_joint" type="fixed">
+    <origin xyz="-0.205 0.062 0.021" rpy="0 0 0" />
+    <parent link="workcell_link" />
+    <child link="cup1_link" />
+    <axis xyz="0 0 0" />
+  </joint>
+
+  <!-- Cup 2 Link & Joint -->
+  <link name="cup2_link" />
+  <joint name="cup2_joint" type="fixed">
+    <origin xyz="-0.205 0.182 0.021" rpy="0 0 0" />
+    <parent link="workcell_link" />
+    <child link="cup2_link" />
+    <axis xyz="0 0 0" />
+  </joint>
+
+  <!-- Cup 3 Link & Joint -->
+  <link name="cup3_link" />
+  <joint name="cup3_joint" type="fixed">
+    <origin xyz="-0.205 0.302 0.021" rpy="0 0 0" />
+    <parent link="workcell_link" />
+    <child link="cup3_link" />
+    <axis xyz="0 0 0" />
+  </joint>
+
+</robot>

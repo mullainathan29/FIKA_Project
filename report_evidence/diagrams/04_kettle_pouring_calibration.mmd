@@ -1,0 +1,20 @@
+flowchart LR
+  Scale["ESP32 Scale Gross Mass (g)\n/dev/ttyACM* or Dummy"] -->|"Subtract EMPTY_KETTLE_MASS_G = 620.0 g\n(629.0 g in Backup RTDE)"| Net["Net Coffee Mass (ml ~= g)\npre_net"]
+  Net -->|"Check pre_net >= dose_ml + 50.0 ml"| Guard{"Sufficient\nLiquid?"}
+  Guard -->|"No"| Reject["Reject Order (TASK_FAILED)"]
+  Guard -->|"Yes"| Rem["remaining_ml = clip(pre_net - dose_ml, 50, 1000)"]
+
+  Rem -->|"Linear interp"| Base["LOOKUP_TABLE_V2 (26.11.2026)\n50..1000 ml -> 104.16..44.68 deg"]
+  Rem -->|"Piecewise anchors"| Mid["mid_fill_corr\n(180..-5.10 to 800..0.00 deg)"]
+  Net -->|"Piecewise anchors"| Fill["fill_offset_deg\n(170..4.00 to 1000..-2.30 deg)"]
+  Net -->|"120ml / 90ml dose bands"| Dose["dose_corr\n(+1.82 deg @875g 120ml | -0.85 deg @610g 90ml)"]
+
+  Base --> Sum["angle_deg = clip(base - mid_fill + fill_off + dose_corr, 30, 115)"]
+  Mid --> Sum
+  Fill --> Sum
+  Dose --> Sum
+
+  Net -->|"compute_pour_hold_time_s(pre_net, base_hold_s=6.0, dose_ml)"| Hold["Effective Hold Time (s)\n6.0s mid-fill | 1.50-2.83s >900g | 3.60s @875g 120ml"]
+
+  Sum --> Pivot["plan_spout_tcp_pour()\nPivot around Kettle_Tip_TCP [-0.17675, 0.04026, 0.17411] m\nPure -Y rotation -> 18-step IK"]
+  Hold --> Pivot

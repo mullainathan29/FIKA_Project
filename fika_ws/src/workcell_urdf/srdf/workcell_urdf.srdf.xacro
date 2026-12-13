@@ -1,0 +1,380 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<robot xmlns:xacro="http://wiki.ros.org/xacro" name="workcell_urdf">
+
+  <!-- ========================================== -->
+  <!--             PLANNING GROUPS                -->
+  <!-- ========================================== -->
+
+  <!-- Robot B: UR10 Mug Arm -->
+  <group name="ur10_arm">
+    <chain base_link="ur10_base_link" tip_link="ur10_tool0" />
+  </group>
+
+  <!-- Robot A: UR10e Kettle Arm -->
+  <group name="ur10e_arm">
+    <chain base_link="ur10e_base_link" tip_link="ur10e_tool0" />
+  </group>
+
+  <!-- Both Arms Dual Group -->
+  <group name="dual_arms">
+    <group name="ur10_arm" />
+    <group name="ur10e_arm" />
+  </group>
+
+  <!-- UR10 Robotiq 2F-85 Gripper Group -->
+  <group name="ur10_gripper">
+    <link name="ur10_robotiq_85_base_link" />
+    <link name="ur10_robotiq_85_left_knuckle_link" />
+    <link name="ur10_robotiq_85_left_finger_link" />
+    <link name="ur10_robotiq_85_left_finger_tip_link" />
+    <link name="ur10_robotiq_85_left_inner_knuckle_link" />
+    <link name="ur10_robotiq_85_right_knuckle_link" />
+    <link name="ur10_robotiq_85_right_finger_link" />
+    <link name="ur10_robotiq_85_right_finger_tip_link" />
+    <link name="ur10_robotiq_85_right_inner_knuckle_link" />
+    <joint name="ur10_robotiq_85_left_knuckle_joint" />
+  </group>
+
+  <!-- UR10e Robotiq 2F-85 Gripper Group -->
+  <group name="ur10e_gripper">
+    <link name="ur10e_robotiq_85_base_link" />
+    <link name="ur10e_robotiq_85_left_knuckle_link" />
+    <link name="ur10e_robotiq_85_left_finger_link" />
+    <link name="ur10e_robotiq_85_left_finger_tip_link" />
+    <link name="ur10e_robotiq_85_left_inner_knuckle_link" />
+    <link name="ur10e_robotiq_85_right_knuckle_link" />
+    <link name="ur10e_robotiq_85_right_finger_link" />
+    <link name="ur10e_robotiq_85_right_finger_tip_link" />
+    <link name="ur10e_robotiq_85_right_inner_knuckle_link" />
+    <joint name="ur10e_robotiq_85_left_knuckle_joint" />
+  </group>
+
+  <!-- ========================================== -->
+  <!--               END EFFECTORS                -->
+  <!-- ========================================== -->
+  <end_effector name="ur10_gripper_ee" parent_link="ur10_tool0" group="ur10_gripper" parent_group="ur10_arm" />
+  <end_effector name="ur10e_gripper_ee" parent_link="ur10e_tool0" group="ur10e_gripper" parent_group="ur10e_arm" />
+
+  <!-- ========================================== -->
+  <!--               NAMED POSES                  -->
+  <!-- ========================================== -->
+
+  <!-- UR10 Mug Arm Named Poses -->
+  <group_state name="home" group="ur10_arm">
+    <joint name="ur10_shoulder_pan_joint" value="0.0" />
+    <joint name="ur10_shoulder_lift_joint" value="-1.5707963" />
+    <joint name="ur10_elbow_joint" value="0.0" />
+    <joint name="ur10_wrist_1_joint" value="0.0" />
+    <joint name="ur10_wrist_2_joint" value="0.0" />
+    <joint name="ur10_wrist_3_joint" value="0.0" />
+  </group_state>
+
+  <group_state name="ready" group="ur10_arm">
+    <joint name="ur10_shoulder_pan_joint" value="0.0" />
+    <joint name="ur10_shoulder_lift_joint" value="-1.5707963" />
+    <joint name="ur10_elbow_joint" value="1.5707963" />
+    <joint name="ur10_wrist_1_joint" value="-1.5707963" />
+    <joint name="ur10_wrist_2_joint" value="-1.5707963" />
+    <joint name="ur10_wrist_3_joint" value="0.0" />
+  </group_state>
+
+  <!-- UR10e Kettle Arm Named Poses -->
+  <group_state name="home" group="ur10e_arm">
+    <joint name="ur10e_shoulder_pan_joint" value="0.0" />
+    <joint name="ur10e_shoulder_lift_joint" value="-1.5707963" />
+    <joint name="ur10e_elbow_joint" value="0.0" />
+    <joint name="ur10e_wrist_1_joint" value="0.0" />
+    <joint name="ur10e_wrist_2_joint" value="0.0" />
+    <joint name="ur10e_wrist_3_joint" value="0.0" />
+  </group_state>
+
+  <group_state name="ready" group="ur10e_arm">
+    <joint name="ur10e_shoulder_pan_joint" value="0.0" />
+    <joint name="ur10e_shoulder_lift_joint" value="-1.5707963" />
+    <joint name="ur10e_elbow_joint" value="1.5707963" />
+    <joint name="ur10e_wrist_1_joint" value="-1.5707963" />
+    <joint name="ur10e_wrist_2_joint" value="1.5707963" />
+    <joint name="ur10e_wrist_3_joint" value="0.0" />
+  </group_state>
+
+  <!-- UR10 Gripper Poses -->
+  <group_state name="open" group="ur10_gripper">
+    <joint name="ur10_robotiq_85_left_knuckle_joint" value="0.0" />
+  </group_state>
+
+  <group_state name="closed" group="ur10_gripper">
+    <joint name="ur10_robotiq_85_left_knuckle_joint" value="0.7929" />
+  </group_state>
+
+  <!-- UR10e Gripper Poses -->
+  <group_state name="open" group="ur10e_gripper">
+    <joint name="ur10e_robotiq_85_left_knuckle_joint" value="0.0" />
+  </group_state>
+
+  <group_state name="closed" group="ur10e_gripper">
+    <joint name="ur10e_robotiq_85_left_knuckle_joint" value="0.7929" />
+  </group_state>
+
+  <!-- ========================================== -->
+  <!--       ALLOWED COLLISION MATRIX (ACM)       -->
+  <!-- ========================================== -->
+
+  <!-- UR10 Arm Internal Collisions -->
+  <disable_collisions link1="ur10_base_link" link2="ur10_base_link_inertia" reason="Adjacent" />
+  <disable_collisions link1="ur10_base_link_inertia" link2="ur10_shoulder_link" reason="Adjacent" />
+  <disable_collisions link1="ur10_shoulder_link" link2="ur10_upper_arm_link" reason="Adjacent" />
+  <disable_collisions link1="ur10_upper_arm_link" link2="ur10_forearm_link" reason="Adjacent" />
+  <disable_collisions link1="ur10_forearm_link" link2="ur10_wrist_1_link" reason="Adjacent" />
+  <disable_collisions link1="ur10_wrist_1_link" link2="ur10_wrist_2_link" reason="Adjacent" />
+  <disable_collisions link1="ur10_wrist_2_link" link2="ur10_wrist_3_link" reason="Adjacent" />
+  <disable_collisions link1="ur10_wrist_1_link" link2="ur10_wrist_3_link" reason="Never" />
+  <disable_collisions link1="ur10_wrist_3_link" link2="ur10_tool0" reason="Adjacent" />
+  <disable_collisions link1="ur10_wrist_2_link" link2="ur10_tool0" reason="Never" />
+  <disable_collisions link1="ur10_wrist_1_link" link2="ur10_tool0" reason="Never" />
+  <disable_collisions link1="ur10_flange" link2="ur10_tool0" reason="Adjacent" />
+  <disable_collisions link1="ur10_flange" link2="ur10_ur_to_robotiq_link" reason="Never" />
+  <disable_collisions link1="ur10_flange" link2="ur10_robotiq_mount" reason="Never" />
+  <disable_collisions link1="ur10_flange" link2="ur10_robotiq_85_base_link" reason="Never" />
+  <disable_collisions link1="ur10_wrist_3_link" link2="ur10_ur_to_robotiq_link" reason="Adjacent" />
+  <disable_collisions link1="ur10_tool0" link2="ur10_ur_to_robotiq_link" reason="Adjacent" />
+  <disable_collisions link1="ur10_tool0" link2="ur10_robotiq_mount" reason="Adjacent" />
+  <disable_collisions link1="ur10_tool0" link2="ur10_robotiq_85_base_link" reason="Never" />
+  <disable_collisions link1="ur10_ur_to_robotiq_link" link2="ur10_robotiq_mount" reason="Adjacent" />
+  <disable_collisions link1="ur10_ur_to_robotiq_link" link2="ur10_robotiq_85_base_link" reason="Adjacent" />
+  <disable_collisions link1="ur10_robotiq_mount" link2="ur10_robotiq_85_base_link" reason="Adjacent" />
+  <disable_collisions link1="ur10_wrist_3_link" link2="ur10_robotiq_85_base_link" reason="Never" />
+  <disable_collisions link1="ur10_wrist_2_link" link2="ur10_robotiq_85_base_link" reason="Never" />
+  <disable_collisions link1="ur10_ur_to_robotiq_link" link2="ur10_robotiq_85_left_knuckle_link" reason="Never" />
+  <disable_collisions link1="ur10_ur_to_robotiq_link" link2="ur10_robotiq_85_right_knuckle_link" reason="Never" />
+  <disable_collisions link1="ur10_ur_to_robotiq_link" link2="ur10_robotiq_85_left_inner_knuckle_link" reason="Never" />
+  <disable_collisions link1="ur10_ur_to_robotiq_link" link2="ur10_robotiq_85_right_inner_knuckle_link" reason="Never" />
+  <disable_collisions link1="ur10_robotiq_mount" link2="ur10_robotiq_85_left_knuckle_link" reason="Never" />
+  <disable_collisions link1="ur10_robotiq_mount" link2="ur10_robotiq_85_right_knuckle_link" reason="Never" />
+  <disable_collisions link1="ur10_robotiq_mount" link2="ur10_robotiq_85_left_inner_knuckle_link" reason="Never" />
+  <disable_collisions link1="ur10_robotiq_mount" link2="ur10_robotiq_85_right_inner_knuckle_link" reason="Never" />
+
+  <!-- UR10 Gripper Internal Collisions -->
+  <disable_collisions link1="ur10_robotiq_85_base_link" link2="ur10_robotiq_85_left_knuckle_link" reason="Adjacent" />
+  <disable_collisions link1="ur10_robotiq_85_base_link" link2="ur10_robotiq_85_right_knuckle_link" reason="Adjacent" />
+  <disable_collisions link1="ur10_robotiq_85_base_link" link2="ur10_robotiq_85_left_inner_knuckle_link" reason="Adjacent" />
+  <disable_collisions link1="ur10_robotiq_85_base_link" link2="ur10_robotiq_85_right_inner_knuckle_link" reason="Adjacent" />
+  <disable_collisions link1="ur10_robotiq_85_left_knuckle_link" link2="ur10_robotiq_85_left_finger_link" reason="Adjacent" />
+  <disable_collisions link1="ur10_robotiq_85_right_knuckle_link" link2="ur10_robotiq_85_right_finger_link" reason="Adjacent" />
+  <disable_collisions link1="ur10_robotiq_85_left_finger_link" link2="ur10_robotiq_85_left_finger_tip_link" reason="Adjacent" />
+  <disable_collisions link1="ur10_robotiq_85_right_finger_link" link2="ur10_robotiq_85_right_finger_tip_link" reason="Adjacent" />
+  <disable_collisions link1="ur10_robotiq_85_left_inner_knuckle_link" link2="ur10_robotiq_85_left_finger_tip_link" reason="Adjacent" />
+  <disable_collisions link1="ur10_robotiq_85_right_inner_knuckle_link" link2="ur10_robotiq_85_right_finger_tip_link" reason="Adjacent" />
+  <disable_collisions link1="ur10_robotiq_85_left_knuckle_link" link2="ur10_robotiq_85_left_inner_knuckle_link" reason="Never" />
+  <disable_collisions link1="ur10_robotiq_85_right_knuckle_link" link2="ur10_robotiq_85_right_inner_knuckle_link" reason="Never" />
+  <disable_collisions link1="ur10_robotiq_85_left_finger_link" link2="ur10_robotiq_85_left_inner_knuckle_link" reason="Never" />
+  <disable_collisions link1="ur10_robotiq_85_right_finger_link" link2="ur10_robotiq_85_right_inner_knuckle_link" reason="Never" />
+  <disable_collisions link1="ur10_robotiq_85_left_knuckle_link" link2="ur10_robotiq_85_right_knuckle_link" reason="Never" />
+  <disable_collisions link1="ur10_robotiq_85_left_knuckle_link" link2="ur10_robotiq_85_right_finger_link" reason="Never" />
+  <disable_collisions link1="ur10_robotiq_85_left_knuckle_link" link2="ur10_robotiq_85_right_inner_knuckle_link" reason="Never" />
+  <disable_collisions link1="ur10_robotiq_85_left_knuckle_link" link2="ur10_robotiq_85_right_finger_tip_link" reason="Never" />
+  <disable_collisions link1="ur10_robotiq_85_left_finger_link" link2="ur10_robotiq_85_right_knuckle_link" reason="Never" />
+  <disable_collisions link1="ur10_robotiq_85_left_finger_link" link2="ur10_robotiq_85_right_finger_link" reason="Never" />
+  <disable_collisions link1="ur10_robotiq_85_left_finger_link" link2="ur10_robotiq_85_right_inner_knuckle_link" reason="Never" />
+  <disable_collisions link1="ur10_robotiq_85_left_finger_link" link2="ur10_robotiq_85_right_finger_tip_link" reason="Never" />
+  <disable_collisions link1="ur10_robotiq_85_left_inner_knuckle_link" link2="ur10_robotiq_85_right_knuckle_link" reason="Never" />
+  <disable_collisions link1="ur10_robotiq_85_left_inner_knuckle_link" link2="ur10_robotiq_85_right_finger_link" reason="Never" />
+  <disable_collisions link1="ur10_robotiq_85_left_inner_knuckle_link" link2="ur10_robotiq_85_right_inner_knuckle_link" reason="Never" />
+  <disable_collisions link1="ur10_robotiq_85_left_inner_knuckle_link" link2="ur10_robotiq_85_right_finger_tip_link" reason="Never" />
+  <disable_collisions link1="ur10_robotiq_85_left_finger_tip_link" link2="ur10_robotiq_85_right_knuckle_link" reason="Never" />
+  <disable_collisions link1="ur10_robotiq_85_left_finger_tip_link" link2="ur10_robotiq_85_right_finger_link" reason="Never" />
+  <disable_collisions link1="ur10_robotiq_85_left_finger_tip_link" link2="ur10_robotiq_85_right_inner_knuckle_link" reason="Never" />
+  <disable_collisions link1="ur10_robotiq_85_left_finger_tip_link" link2="ur10_robotiq_85_right_finger_tip_link" reason="Never" />
+  <disable_collisions link1="ur10_wrist_3_link" link2="ur10_robotiq_85_left_knuckle_link" reason="Never" />
+  <disable_collisions link1="ur10_wrist_3_link" link2="ur10_robotiq_85_right_knuckle_link" reason="Never" />
+  <disable_collisions link1="ur10_wrist_3_link" link2="ur10_robotiq_85_left_inner_knuckle_link" reason="Never" />
+  <disable_collisions link1="ur10_wrist_3_link" link2="ur10_robotiq_85_right_inner_knuckle_link" reason="Never" />
+  <disable_collisions link1="ur10_tool0" link2="ur10_robotiq_85_left_knuckle_link" reason="Never" />
+  <disable_collisions link1="ur10_tool0" link2="ur10_robotiq_85_right_knuckle_link" reason="Never" />
+  <disable_collisions link1="ur10_tool0" link2="ur10_robotiq_85_left_inner_knuckle_link" reason="Never" />
+  <disable_collisions link1="ur10_tool0" link2="ur10_robotiq_85_right_inner_knuckle_link" reason="Never" />
+
+  <!-- UR10 Base & Table Collisions -->
+  <disable_collisions link1="ur10_base_link" link2="workcell_link" reason="Adjacent" />
+  <disable_collisions link1="ur10_base_link_inertia" link2="workcell_link" reason="Never" />
+  <disable_collisions link1="ur10_shoulder_link" link2="workcell_link" reason="Never" />
+
+  <!-- UR10e Arm Internal Collisions -->
+  <disable_collisions link1="ur10e_mount_plate" link2="workcell_link" reason="Adjacent" />
+  <disable_collisions link1="ur10e_base_link" link2="ur10e_mount_plate" reason="Adjacent" />
+  <disable_collisions link1="ur10e_base_link" link2="workcell_link" reason="Never" />
+  <disable_collisions link1="ur10e_base_link" link2="ur10e_base_link_inertia" reason="Adjacent" />
+  <disable_collisions link1="ur10e_base_link_inertia" link2="ur10e_mount_plate" reason="Never" />
+  <disable_collisions link1="ur10e_base_link_inertia" link2="ur10e_shoulder_link" reason="Adjacent" />
+  <disable_collisions link1="ur10e_shoulder_link" link2="ur10e_upper_arm_link" reason="Adjacent" />
+  <disable_collisions link1="ur10e_upper_arm_link" link2="ur10e_forearm_link" reason="Adjacent" />
+  <disable_collisions link1="ur10e_forearm_link" link2="ur10e_wrist_1_link" reason="Adjacent" />
+  <disable_collisions link1="ur10e_wrist_1_link" link2="ur10e_wrist_2_link" reason="Adjacent" />
+  <disable_collisions link1="ur10e_wrist_2_link" link2="ur10e_wrist_3_link" reason="Adjacent" />
+  <disable_collisions link1="ur10e_wrist_1_link" link2="ur10e_wrist_3_link" reason="Never" />
+  <disable_collisions link1="ur10e_wrist_3_link" link2="ur10e_tool0" reason="Adjacent" />
+  <disable_collisions link1="ur10e_wrist_2_link" link2="ur10e_tool0" reason="Never" />
+  <disable_collisions link1="ur10e_wrist_1_link" link2="ur10e_tool0" reason="Never" />
+  <disable_collisions link1="ur10e_flange" link2="ur10e_tool0" reason="Adjacent" />
+  <disable_collisions link1="ur10e_flange" link2="ur10e_ur_to_robotiq_link" reason="Never" />
+  <disable_collisions link1="ur10e_flange" link2="ur10e_robotiq_mount" reason="Never" />
+  <disable_collisions link1="ur10e_flange" link2="ur10e_robotiq_85_base_link" reason="Never" />
+  <disable_collisions link1="ur10e_wrist_3_link" link2="ur10e_ur_to_robotiq_link" reason="Adjacent" />
+  <disable_collisions link1="ur10e_tool0" link2="ur10e_ur_to_robotiq_link" reason="Adjacent" />
+  <disable_collisions link1="ur10e_tool0" link2="ur10e_robotiq_mount" reason="Adjacent" />
+  <disable_collisions link1="ur10e_tool0" link2="ur10e_robotiq_85_base_link" reason="Never" />
+  <disable_collisions link1="ur10e_ur_to_robotiq_link" link2="ur10e_robotiq_mount" reason="Adjacent" />
+  <disable_collisions link1="ur10e_ur_to_robotiq_link" link2="ur10e_robotiq_85_base_link" reason="Adjacent" />
+  <disable_collisions link1="ur10e_robotiq_mount" link2="ur10e_robotiq_85_base_link" reason="Adjacent" />
+  <disable_collisions link1="ur10e_wrist_3_link" link2="ur10e_robotiq_85_base_link" reason="Never" />
+  <disable_collisions link1="ur10e_wrist_2_link" link2="ur10e_robotiq_85_base_link" reason="Never" />
+  <disable_collisions link1="ur10e_ur_to_robotiq_link" link2="ur10e_robotiq_85_left_knuckle_link" reason="Never" />
+  <disable_collisions link1="ur10e_ur_to_robotiq_link" link2="ur10e_robotiq_85_right_knuckle_link" reason="Never" />
+  <disable_collisions link1="ur10e_ur_to_robotiq_link" link2="ur10e_robotiq_85_left_inner_knuckle_link" reason="Never" />
+  <disable_collisions link1="ur10e_ur_to_robotiq_link" link2="ur10e_robotiq_85_right_inner_knuckle_link" reason="Never" />
+  <disable_collisions link1="ur10e_robotiq_mount" link2="ur10e_robotiq_85_left_knuckle_link" reason="Never" />
+  <disable_collisions link1="ur10e_robotiq_mount" link2="ur10e_robotiq_85_right_knuckle_link" reason="Never" />
+  <disable_collisions link1="ur10e_robotiq_mount" link2="ur10e_robotiq_85_left_inner_knuckle_link" reason="Never" />
+  <disable_collisions link1="ur10e_robotiq_mount" link2="ur10e_robotiq_85_right_inner_knuckle_link" reason="Never" />
+
+  <!-- UR10e Gripper / Tool Internal Collisions -->
+  <disable_collisions link1="ur10e_robotiq_85_base_link" link2="ur10e_robotiq_85_left_knuckle_link" reason="Adjacent" />
+  <disable_collisions link1="ur10e_robotiq_85_base_link" link2="ur10e_robotiq_85_right_knuckle_link" reason="Adjacent" />
+  <disable_collisions link1="ur10e_robotiq_85_base_link" link2="ur10e_robotiq_85_left_inner_knuckle_link" reason="Adjacent" />
+  <disable_collisions link1="ur10e_robotiq_85_base_link" link2="ur10e_robotiq_85_right_inner_knuckle_link" reason="Adjacent" />
+  <disable_collisions link1="ur10e_robotiq_85_left_knuckle_link" link2="ur10e_robotiq_85_left_finger_link" reason="Adjacent" />
+  <disable_collisions link1="ur10e_robotiq_85_right_knuckle_link" link2="ur10e_robotiq_85_right_finger_link" reason="Adjacent" />
+  <disable_collisions link1="ur10e_robotiq_85_left_finger_link" link2="ur10e_robotiq_85_left_finger_tip_link" reason="Adjacent" />
+  <disable_collisions link1="ur10e_robotiq_85_right_finger_link" link2="ur10e_robotiq_85_right_finger_tip_link" reason="Adjacent" />
+  <disable_collisions link1="ur10e_robotiq_85_left_inner_knuckle_link" link2="ur10e_robotiq_85_left_finger_tip_link" reason="Adjacent" />
+  <disable_collisions link1="ur10e_robotiq_85_right_inner_knuckle_link" link2="ur10e_robotiq_85_right_finger_tip_link" reason="Adjacent" />
+  <disable_collisions link1="ur10e_robotiq_85_left_knuckle_link" link2="ur10e_robotiq_85_left_inner_knuckle_link" reason="Never" />
+  <disable_collisions link1="ur10e_robotiq_85_right_knuckle_link" link2="ur10e_robotiq_85_right_inner_knuckle_link" reason="Never" />
+  <disable_collisions link1="ur10e_robotiq_85_left_finger_link" link2="ur10e_robotiq_85_left_inner_knuckle_link" reason="Never" />
+  <disable_collisions link1="ur10e_robotiq_85_right_finger_link" link2="ur10e_robotiq_85_right_inner_knuckle_link" reason="Never" />
+  <disable_collisions link1="ur10e_robotiq_85_left_knuckle_link" link2="ur10e_robotiq_85_right_knuckle_link" reason="Never" />
+  <disable_collisions link1="ur10e_robotiq_85_left_knuckle_link" link2="ur10e_robotiq_85_right_finger_link" reason="Never" />
+  <disable_collisions link1="ur10e_robotiq_85_left_knuckle_link" link2="ur10e_robotiq_85_right_inner_knuckle_link" reason="Never" />
+  <disable_collisions link1="ur10e_robotiq_85_left_knuckle_link" link2="ur10e_robotiq_85_right_finger_tip_link" reason="Never" />
+  <disable_collisions link1="ur10e_robotiq_85_left_finger_link" link2="ur10e_robotiq_85_right_knuckle_link" reason="Never" />
+  <disable_collisions link1="ur10e_robotiq_85_left_finger_link" link2="ur10e_robotiq_85_right_finger_link" reason="Never" />
+  <disable_collisions link1="ur10e_robotiq_85_left_finger_link" link2="ur10e_robotiq_85_right_inner_knuckle_link" reason="Never" />
+  <disable_collisions link1="ur10e_robotiq_85_left_finger_link" link2="ur10e_robotiq_85_right_finger_tip_link" reason="Never" />
+  <disable_collisions link1="ur10e_robotiq_85_left_inner_knuckle_link" link2="ur10e_robotiq_85_right_knuckle_link" reason="Never" />
+  <disable_collisions link1="ur10e_robotiq_85_left_inner_knuckle_link" link2="ur10e_robotiq_85_right_finger_link" reason="Never" />
+  <disable_collisions link1="ur10e_robotiq_85_left_inner_knuckle_link" link2="ur10e_robotiq_85_right_inner_knuckle_link" reason="Never" />
+  <disable_collisions link1="ur10e_robotiq_85_left_inner_knuckle_link" link2="ur10e_robotiq_85_right_finger_tip_link" reason="Never" />
+  <disable_collisions link1="ur10e_robotiq_85_left_finger_tip_link" link2="ur10e_robotiq_85_right_knuckle_link" reason="Never" />
+  <disable_collisions link1="ur10e_robotiq_85_left_finger_tip_link" link2="ur10e_robotiq_85_right_finger_link" reason="Never" />
+  <disable_collisions link1="ur10e_robotiq_85_left_finger_tip_link" link2="ur10e_robotiq_85_right_inner_knuckle_link" reason="Never" />
+  <disable_collisions link1="ur10e_robotiq_85_left_finger_tip_link" link2="ur10e_robotiq_85_right_finger_tip_link" reason="Never" />
+  <disable_collisions link1="ur10e_wrist_3_link" link2="ur10e_robotiq_85_left_knuckle_link" reason="Never" />
+  <disable_collisions link1="ur10e_wrist_3_link" link2="ur10e_robotiq_85_right_knuckle_link" reason="Never" />
+  <disable_collisions link1="ur10e_wrist_3_link" link2="ur10e_robotiq_85_left_inner_knuckle_link" reason="Never" />
+  <disable_collisions link1="ur10e_wrist_3_link" link2="ur10e_robotiq_85_right_inner_knuckle_link" reason="Never" />
+  <disable_collisions link1="ur10e_tool0" link2="ur10e_robotiq_85_left_knuckle_link" reason="Never" />
+  <disable_collisions link1="ur10e_tool0" link2="ur10e_robotiq_85_right_knuckle_link" reason="Never" />
+  <disable_collisions link1="ur10e_tool0" link2="ur10e_robotiq_85_left_inner_knuckle_link" reason="Never" />
+  <disable_collisions link1="ur10e_tool0" link2="ur10e_robotiq_85_right_inner_knuckle_link" reason="Never" />
+
+  <!-- Workcell Accessories Collisions -->
+  <disable_collisions link1="camera_link" link2="workcell_link" reason="Adjacent" />
+  <!-- Overhead camera disable collisions with both robot arms & tools -->
+  <xacro:macro name="camera_gripper_disable" params="arm_prefix">
+    <disable_collisions link1="camera_link" link2="${arm_prefix}_wrist_1_link" reason="Never" />
+    <disable_collisions link1="camera_link" link2="${arm_prefix}_wrist_2_link" reason="Never" />
+    <disable_collisions link1="camera_link" link2="${arm_prefix}_wrist_3_link" reason="Never" />
+    <disable_collisions link1="camera_link" link2="${arm_prefix}_tool0" reason="Never" />
+    <disable_collisions link1="camera_link" link2="${arm_prefix}_ur_to_robotiq_link" reason="Never" />
+    <disable_collisions link1="camera_link" link2="${arm_prefix}_robotiq_mount" reason="Never" />
+    <disable_collisions link1="camera_link" link2="${arm_prefix}_robotiq_85_base_link" reason="Never" />
+    <disable_collisions link1="camera_link" link2="${arm_prefix}_robotiq_85_left_knuckle_link" reason="Never" />
+    <disable_collisions link1="camera_link" link2="${arm_prefix}_robotiq_85_right_knuckle_link" reason="Never" />
+    <disable_collisions link1="camera_link" link2="${arm_prefix}_robotiq_85_left_finger_link" reason="Never" />
+    <disable_collisions link1="camera_link" link2="${arm_prefix}_robotiq_85_right_finger_link" reason="Never" />
+    <disable_collisions link1="camera_link" link2="${arm_prefix}_robotiq_85_left_finger_tip_link" reason="Never" />
+    <disable_collisions link1="camera_link" link2="${arm_prefix}_robotiq_85_right_finger_tip_link" reason="Never" />
+    <disable_collisions link1="camera_link" link2="${arm_prefix}_robotiq_85_left_inner_knuckle_link" reason="Never" />
+    <disable_collisions link1="camera_link" link2="${arm_prefix}_robotiq_85_right_inner_knuckle_link" reason="Never" />
+  </xacro:macro>
+  <xacro:camera_gripper_disable arm_prefix="ur10" />
+  <xacro:camera_gripper_disable arm_prefix="ur10e" />
+
+  <disable_collisions link1="scale_link" link2="workcell_link" reason="Adjacent" />
+  <disable_collisions link1="kettle_link" link2="workcell_link" reason="Adjacent" />
+  <disable_collisions link1="cup1_link" link2="workcell_link" reason="Adjacent" />
+  <disable_collisions link1="cup2_link" link2="workcell_link" reason="Adjacent" />
+  <disable_collisions link1="cup3_link" link2="workcell_link" reason="Adjacent" />
+  <disable_collisions link1="kettle_link" link2="scale_link" reason="Adjacent" />
+
+  <!-- Gripper adapter and mount with table during low grasps -->
+  <disable_collisions link1="workcell_link" link2="ur10_ur_to_robotiq_link" reason="Never" />
+  <disable_collisions link1="workcell_link" link2="ur10_robotiq_mount" reason="Never" />
+  <disable_collisions link1="workcell_link" link2="ur10e_ur_to_robotiq_link" reason="Never" />
+  <disable_collisions link1="workcell_link" link2="ur10e_robotiq_mount" reason="Never" />
+
+  <!-- Gripper finger links with table during low grasps -->
+  <disable_collisions link1="workcell_link" link2="ur10_robotiq_85_base_link" reason="Never" />
+  <disable_collisions link1="workcell_link" link2="ur10_robotiq_85_left_knuckle_link" reason="Never" />
+  <disable_collisions link1="workcell_link" link2="ur10_robotiq_85_right_knuckle_link" reason="Never" />
+  <disable_collisions link1="workcell_link" link2="ur10_robotiq_85_left_finger_link" reason="Never" />
+  <disable_collisions link1="workcell_link" link2="ur10_robotiq_85_right_finger_link" reason="Never" />
+  <disable_collisions link1="workcell_link" link2="ur10_robotiq_85_left_finger_tip_link" reason="Never" />
+  <disable_collisions link1="workcell_link" link2="ur10_robotiq_85_right_finger_tip_link" reason="Never" />
+  <disable_collisions link1="workcell_link" link2="ur10_robotiq_85_left_inner_knuckle_link" reason="Never" />
+  <disable_collisions link1="workcell_link" link2="ur10_robotiq_85_right_inner_knuckle_link" reason="Never" />
+
+  <disable_collisions link1="workcell_link" link2="ur10e_robotiq_85_base_link" reason="Never" />
+  <disable_collisions link1="workcell_link" link2="ur10e_robotiq_85_left_knuckle_link" reason="Never" />
+  <disable_collisions link1="workcell_link" link2="ur10e_robotiq_85_right_knuckle_link" reason="Never" />
+  <disable_collisions link1="workcell_link" link2="ur10e_robotiq_85_left_finger_link" reason="Never" />
+  <disable_collisions link1="workcell_link" link2="ur10e_robotiq_85_right_finger_link" reason="Never" />
+  <disable_collisions link1="workcell_link" link2="ur10e_robotiq_85_left_finger_tip_link" reason="Never" />
+  <disable_collisions link1="workcell_link" link2="ur10e_robotiq_85_right_finger_tip_link" reason="Never" />
+  <disable_collisions link1="workcell_link" link2="ur10e_robotiq_85_left_inner_knuckle_link" reason="Never" />
+  <disable_collisions link1="workcell_link" link2="ur10e_robotiq_85_right_inner_knuckle_link" reason="Never" />
+
+  <!-- CRITICAL FIX: Inter-robot collision checking between UR10 and UR10e MUST be active at all times.
+       Previous 18 disable_collisions entries between ur10_* and ur10e_* (wrists, tool0, mounts, fingers)
+       caused physical collision during pouring because MoveIt ignored arm-to-arm contact.
+       These exemptions have been completely eliminated. -->
+
+  <!-- Kettle Grasping Link Collisions with UR10 Gripper -->
+  <disable_collisions link1="kettle_link" link2="ur10_robotiq_85_base_link" reason="Never" />
+  <disable_collisions link1="kettle_link" link2="ur10_robotiq_85_left_knuckle_link" reason="Never" />
+  <disable_collisions link1="kettle_link" link2="ur10_robotiq_85_left_finger_link" reason="Never" />
+  <disable_collisions link1="kettle_link" link2="ur10_robotiq_85_left_finger_tip_link" reason="Never" />
+  <disable_collisions link1="kettle_link" link2="ur10_robotiq_85_left_inner_knuckle_link" reason="Never" />
+  <disable_collisions link1="kettle_link" link2="ur10_robotiq_85_right_knuckle_link" reason="Never" />
+  <disable_collisions link1="kettle_link" link2="ur10_robotiq_85_right_finger_link" reason="Never" />
+  <disable_collisions link1="kettle_link" link2="ur10_robotiq_85_right_finger_tip_link" reason="Never" />
+  <disable_collisions link1="kettle_link" link2="ur10_robotiq_85_right_inner_knuckle_link" reason="Never" />
+  <disable_collisions link1="kettle_link" link2="ur10_tool0" reason="Never" />
+  <disable_collisions link1="kettle_link" link2="ur10_robotiq_mount" reason="Never" />
+  <disable_collisions link1="kettle_link" link2="ur10_ur_to_robotiq_link" reason="Never" />
+
+  <!-- Scale Surface Collisions with UR10 Gripper during Pickup -->
+  <disable_collisions link1="scale_link" link2="ur10_robotiq_85_left_finger_tip_link" reason="Never" />
+  <disable_collisions link1="scale_link" link2="ur10_robotiq_85_right_finger_tip_link" reason="Never" />
+  <disable_collisions link1="scale_link" link2="ur10_robotiq_85_left_finger_link" reason="Never" />
+  <disable_collisions link1="scale_link" link2="ur10_robotiq_85_right_finger_link" reason="Never" />
+
+  <!-- Cups Grasping Link Collisions with UR10e Gripper -->
+  <xacro:macro name="cup_gripper_disable" params="cup_prefix">
+    <disable_collisions link1="${cup_prefix}_link" link2="ur10e_robotiq_85_base_link" reason="Never" />
+    <disable_collisions link1="${cup_prefix}_link" link2="ur10e_robotiq_85_left_knuckle_link" reason="Never" />
+    <disable_collisions link1="${cup_prefix}_link" link2="ur10e_robotiq_85_left_finger_link" reason="Never" />
+    <disable_collisions link1="${cup_prefix}_link" link2="ur10e_robotiq_85_left_finger_tip_link" reason="Never" />
+    <disable_collisions link1="${cup_prefix}_link" link2="ur10e_robotiq_85_left_inner_knuckle_link" reason="Never" />
+    <disable_collisions link1="${cup_prefix}_link" link2="ur10e_robotiq_85_right_knuckle_link" reason="Never" />
+    <disable_collisions link1="${cup_prefix}_link" link2="ur10e_robotiq_85_right_finger_link" reason="Never" />
+    <disable_collisions link1="${cup_prefix}_link" link2="ur10e_robotiq_85_right_finger_tip_link" reason="Never" />
+    <disable_collisions link1="${cup_prefix}_link" link2="ur10e_robotiq_85_right_inner_knuckle_link" reason="Never" />
+    <disable_collisions link1="${cup_prefix}_link" link2="ur10e_tool0" reason="Never" />
+    <disable_collisions link1="${cup_prefix}_link" link2="ur10e_robotiq_mount" reason="Never" />
+    <disable_collisions link1="${cup_prefix}_link" link2="ur10e_ur_to_robotiq_link" reason="Never" />
+  </xacro:macro>
+  <xacro:cup_gripper_disable cup_prefix="cup1" />
+  <xacro:cup_gripper_disable cup_prefix="cup2" />
+  <xacro:cup_gripper_disable cup_prefix="cup3" />
+
+</robot>

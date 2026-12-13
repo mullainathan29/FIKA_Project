@@ -1,0 +1,464 @@
+<?xml version="1.0" encoding="utf-8"?>
+<robot xmlns:xacro="http://wiki.ros.org/xacro" name="workcell_urdf">
+
+  <!-- Include UR robot macro and ros2_control driver macro -->
+  <xacro:include filename="$(find ur_description)/urdf/ur_macro.xacro"/>
+  <xacro:include filename="$(find ur_robot_driver)/urdf/ur.ros2_control.xacro"/>
+
+  <!-- Include Robotiq 2F-85 gripper macros and adapter -->
+  <xacro:include filename="$(find robotiq_description)/urdf/ur_to_robotiq_adapter.urdf.xacro"/>
+  <xacro:include filename="$(find robotiq_description)/urdf/robotiq_2f_85_macro.urdf.xacro"/>
+
+  <!-- Robot arguments -->
+  <xacro:arg name="use_mock_hardware" default="true"/>
+  <xacro:arg name="mock_sensor_commands" default="false"/>
+  <xacro:arg name="headless_mode" default="false"/>
+  <xacro:arg name="reverse_ip" default="192.168.50.7"/>
+  <xacro:arg name="robot_a_ip" default="192.168.50.101"/>
+  <xacro:arg name="robot_b_ip" default="192.168.50.102"/>
+  <xacro:arg name="script_filename" default="$(find ur_client_library)/resources/external_control.urscript"/>
+  <xacro:arg name="input_recipe_filename" default="$(find ur_robot_driver)/resources/rtde_input_recipe.txt"/>
+  <xacro:arg name="output_recipe_filename" default="$(find ur_robot_driver)/resources/rtde_output_recipe.txt"/>
+  <xacro:arg name="initial_positions_file" default="$(find workcell_urdf)/config/initial_positions.yaml"/>
+  <xacro:property name="initial_positions_file" default="$(arg initial_positions_file)"/>
+
+  <!-- Controller-specific Kinematics / Calibration Arguments -->
+  <xacro:arg name="robot_a_kinematics_file" default="$(find workcell_urdf)/config/robot_a_ur10e_kinematics.yaml"/>
+  <xacro:arg name="robot_b_kinematics_file" default="$(find workcell_urdf)/config/robot_b_ur10_kinematics.yaml"/>
+  <xacro:arg name="spawn_static_objects" default="false"/>
+
+  <!-- World Frame -->
+  <link name="world" />
+
+  <!-- Joint connecting World to Workcell -->
+  <joint name="world_to_workcell" type="fixed">
+    <parent link="world" />
+    <child link="workcell_link" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+
+  <!-- Base Workcell Link with Visual and Collision Geometry -->
+  <link name="workcell_link">
+    <inertial>
+      <origin xyz="-0.5938 -0.3857 -0.0520" rpy="0 0 0" />
+      <mass value="34.522" />
+      <inertia ixx="2.6264" ixy="-2.456e-06" ixz="1.2686e-05" iyy="5.2792" iyz="0.002757" izz="6.665" />
+    </inertial>
+    <visual>
+      <origin xyz="1.52607 0.81141 -1.55326" rpy="0 0 3.14159265359" />
+      <geometry>
+        <mesh filename="package://workcell_urdf/meshes/workcell_link.STL" />
+      </geometry>
+      <material name="workcell_metal">
+        <color rgba="0.792 0.820 0.933 1.0" />
+      </material>
+    </visual>
+    <collision name="workcell_collision">
+      <origin xyz="1.52607 0.81141 -1.55326" rpy="0 0 3.14159265359" />
+      <geometry>
+        <mesh filename="package://workcell_urdf/meshes/workcell_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- Camera Link & Joint -->
+  <link name="camera_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <box size="0.12 0.04 0.04" />
+      </geometry>
+      <material name="camera_dark">
+        <color rgba="0.15 0.15 0.15 1.0" />
+      </material>
+    </visual>
+    <collision name="camera_collision">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <box size="0.12 0.04 0.04" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="camera_joint" type="fixed">
+    <origin xyz="-0.309 0.1485 0.4649" rpy="3.1416 0 3.1416" />
+    <parent link="workcell_link" />
+    <child link="camera_link" />
+    <axis xyz="0 0 0" />
+  </joint>
+
+  <!-- Kettle Link & Joint (1.2L Thermal Carafe Kettle) -->
+  <link name="kettle_link">
+    <xacro:if value="$(arg spawn_static_objects)">
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://workcell_urdf/meshes/kettle_link.STL" />
+        </geometry>
+        <material name="kettle_crimson">
+          <color rgba="0.68 0.08 0.14 1.0"/>
+        </material>
+      </visual>
+    </xacro:if>
+    <collision name="kettle_collision">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://workcell_urdf/meshes/kettle_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="kettle_joint" type="fixed">
+    <origin xyz="-0.430003197767343 0.181999999999977 0.046000697857987" rpy="0 0 0" />
+    <parent link="workcell_link" />
+    <child link="kettle_link" />
+    <axis xyz="0 0 0" />
+  </joint>
+
+  <!-- Cup 1 Link & Joint (8ozT / 240ml Paper Coffee Cup) -->
+  <link name="cup1_link">
+    <xacro:if value="$(arg spawn_static_objects)">
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://workcell_urdf/meshes/cup1_link.STL" />
+        </geometry>
+        <material name="cup_white">
+          <color rgba="0.96 0.96 0.94 1.0"/>
+        </material>
+      </visual>
+    </xacro:if>
+    <collision name="cup1_collision">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://workcell_urdf/meshes/cup1_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="cup1_joint" type="fixed">
+    <origin xyz="-0.210003197767343 0.0619999999999779 0.0210000000000001" rpy="0 0 0" />
+    <parent link="workcell_link" />
+    <child link="cup1_link" />
+    <axis xyz="0 0 0" />
+  </joint>
+
+  <!-- Cup 2 Link & Joint (8ozT / 240ml Paper Coffee Cup) -->
+  <link name="cup2_link">
+    <xacro:if value="$(arg spawn_static_objects)">
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://workcell_urdf/meshes/cup2_link.STL" />
+        </geometry>
+        <material name="cup_white">
+          <color rgba="0.96 0.96 0.94 1.0"/>
+        </material>
+      </visual>
+    </xacro:if>
+    <collision name="cup2_collision">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://workcell_urdf/meshes/cup2_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="cup2_joint" type="fixed">
+    <origin xyz="-0.210003197767343 0.181999999999978 0.0210000000000001" rpy="0 0 0" />
+    <parent link="workcell_link" />
+    <child link="cup2_link" />
+    <axis xyz="0 0 0" />
+  </joint>
+
+  <!-- Cup 3 Link & Joint (8ozT / 240ml Paper Coffee Cup) -->
+  <link name="cup3_link">
+    <xacro:if value="$(arg spawn_static_objects)">
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://workcell_urdf/meshes/cup3_link.STL" />
+        </geometry>
+        <material name="cup_white">
+          <color rgba="0.96 0.96 0.94 1.0"/>
+        </material>
+      </visual>
+    </xacro:if>
+    <collision name="cup3_collision">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://workcell_urdf/meshes/cup3_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="cup3_joint" type="fixed">
+    <origin xyz="-0.210003197767343 0.301999999999978 0.0210000000000001" rpy="0 0 0" />
+    <parent link="workcell_link" />
+    <child link="cup3_link" />
+    <axis xyz="0 0 0" />
+  </joint>
+
+  <!-- ================================================================= -->
+  <!-- Required Task & Station Frames per Handoff Specification           -->
+  <!-- ================================================================= -->
+
+  <!-- Precision Scale Link & Joint (Kettle weighing station, top at Z = 0.046) -->
+  <link name="scale_link">
+    <visual>
+      <origin xyz="0 0 0.0125" rpy="0 0 0" />
+      <geometry>
+        <box size="0.20 0.20 0.025" />
+      </geometry>
+      <material name="scale_silver">
+        <color rgba="0.6 0.6 0.65 1.0" />
+      </material>
+    </visual>
+    <collision name="scale_collision">
+      <origin xyz="0 0 0.0125" rpy="0 0 0" />
+      <geometry>
+        <box size="0.20 0.20 0.025" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="scale_joint" type="fixed">
+    <origin xyz="-0.430003197767343 0.181999999999977 0.0210000000000001" rpy="0 0 0" />
+    <parent link="workcell_link" />
+    <child link="scale_link" />
+  </joint>
+
+  <!-- SolidWorks Weight Scale Axis Alias Frame -->
+  <link name="weight_scale_link" />
+  <joint name="weight_scale_joint" type="fixed">
+    <origin xyz="-0.430003197767343 0.181999999999977 0.0210000000000001" rpy="0 0 0" />
+    <parent link="workcell_link" />
+    <child link="weight_scale_link" />
+    <axis xyz="0 0 0" />
+  </joint>
+
+  <!-- Kettle Pickup Frame -->
+  <link name="kettle_pickup_frame" />
+  <joint name="kettle_pickup_joint" type="fixed">
+    <origin xyz="-0.430003197767343 0.181999999999977 0.046000697857987" rpy="0 0 0" />
+    <parent link="workcell_link" />
+    <child link="kettle_pickup_frame" />
+  </joint>
+
+  <!-- Kettle Pour Frame (Shared Pouring Zone Waypoint) -->
+  <link name="kettle_pour_frame" />
+  <joint name="kettle_pour_joint" type="fixed">
+    <origin xyz="-0.320 0.182 0.250" rpy="0 0 0" />
+    <parent link="workcell_link" />
+    <child link="kettle_pour_frame" />
+  </joint>
+
+  <!-- Mug Pickup Frame -->
+  <link name="mug_pickup_frame" />
+  <joint name="mug_pickup_joint" type="fixed">
+    <origin xyz="-0.210003197767343 0.181999999999978 0.0210000000000001" rpy="0 0 0" />
+    <parent link="workcell_link" />
+    <child link="mug_pickup_frame" />
+  </joint>
+
+  <!-- Mug Pour Frame (Mug holding position during pouring) -->
+  <link name="mug_pour_frame" />
+  <joint name="mug_pour_joint" type="fixed">
+    <origin xyz="-0.320 0.182 0.120" rpy="0 0 0" />
+    <parent link="workcell_link" />
+    <child link="mug_pour_frame" />
+  </joint>
+
+  <!-- Serving Frame (Customer Delivery Hatch) -->
+  <link name="serving_frame" />
+  <joint name="serving_joint" type="fixed">
+    <origin xyz="-0.700 -0.450 0.021" rpy="0 0 0" />
+    <parent link="workcell_link" />
+    <child link="serving_frame" />
+  </joint>
+
+  <!-- UR10 Base Mount & Joint (Robot B Mount - Rotated -92.98 deg CW around Z, -90 deg nominal - 0.05201081 rad from CAD) -->
+  <link name="ur10_link" />
+  <joint name="ur10_basemount" type="fixed">
+    <origin xyz="-0.97 -0.086 0" rpy="0 0 -1.62280713850" />
+    <parent link="workcell_link" />
+    <child link="ur10_link" />
+    <axis xyz="0 0 0" />
+  </joint>
+
+  <!-- Robot B Mount Alias Frame per handoff -->
+  <link name="robot_b_mount" />
+  <joint name="robot_b_mount_joint" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <parent link="ur10_link" />
+    <child link="robot_b_mount" />
+  </joint>
+
+  <!-- UR10 Robot Instance (Robot B - Mug Arm: Complete Visual & Collision Chain) -->
+  <xacro:ur_robot
+    name="ur10"
+    tf_prefix="ur10_"
+    parent="ur10_link"
+    joint_limits_parameters_file="$(find ur_description)/config/ur10/joint_limits.yaml"
+    kinematics_parameters_file="$(arg robot_b_kinematics_file)"
+    physical_parameters_file="$(find ur_description)/config/ur10/physical_parameters.yaml"
+    visual_parameters_file="$(find ur_description)/config/ur10/visual_parameters.yaml"
+    safety_limits="false"
+    safety_pos_margin="0.15"
+    safety_k_position="20">
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </xacro:ur_robot>
+
+  <!-- UR10 ros2_control Instance (Robot B - Mug Arm) -->
+  <xacro:ur_ros2_control
+    name="ur10"
+    tf_prefix="ur10_"
+    kinematics_parameters_file="$(arg robot_b_kinematics_file)"
+    robot_ip="$(arg robot_b_ip)"
+    script_filename="$(arg script_filename)"
+    input_recipe_filename="$(arg input_recipe_filename)"
+    output_recipe_filename="$(arg output_recipe_filename)"
+    use_mock_hardware="$(arg use_mock_hardware)"
+    mock_sensor_commands="$(arg mock_sensor_commands)"
+    headless_mode="$(arg headless_mode)"
+    initial_positions="${xacro.load_yaml(initial_positions_file)}"
+    reverse_port="50011"
+    script_sender_port="50012"
+    reverse_ip="$(arg reverse_ip)"
+    script_command_port="50014"
+    trajectory_port="50013"
+  />
+
+  <!-- UR10 Robotiq 2F-85 Gripper (CB version mounting & connection - rotated 90 deg around Z) -->
+  <xacro:arg name="ur10_gripper_rotation" default="${pi/2}"/>
+  <xacro:ur_to_robotiq
+    prefix="ur10_"
+    parent="ur10_tool0"
+    child="ur10_robotiq_mount"
+    rotation="$(arg ur10_gripper_rotation)"
+  />
+
+  <xacro:robotiq_gripper
+    name="ur10_robotiq_gripper"
+    prefix="ur10_"
+    parent="ur10_robotiq_mount"
+    use_fake_hardware="$(arg use_mock_hardware)"
+    mock_sensor_commands="$(arg mock_sensor_commands)"
+    include_ros2_control="$(arg use_mock_hardware)"
+    com_port="/dev/ttyUSB0">
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </xacro:robotiq_gripper>
+
+  <!-- UR10e Base Mount & Joint (Robot A Mount - Rotated +91.15 deg CCW around Z, +90 deg nominal + 0.02000133 rad from CAD) -->
+  <link name="ur10e_link" />
+  <joint name="ur10e_basemount" type="fixed">
+    <origin xyz="-0.15065749774955 -0.67977250225045 0" rpy="0 0 1.59079766037" />
+    <parent link="workcell_link" />
+    <child link="ur10e_link" />
+    <axis xyz="0 0 0" />
+  </joint>
+
+  <!-- Vention ST-RB-001-0008 Mounting Plate under UR10e (225 x 225 x 22.5 mm) -->
+  <link name="ur10e_mount_plate">
+    <inertial>
+      <origin xyz="0 0 0.01125" rpy="0 0 0" />
+      <mass value="2.5" />
+      <inertia ixx="0.0106" ixy="0" ixz="0" iyy="0.0106" iyz="0" izz="0.0211" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://workcell_urdf/meshes/vention_ST_RB_001_0008.stl" />
+      </geometry>
+      <material name="vention_blue">
+        <color rgba="0.086 0.396 0.741 1.0" />
+      </material>
+    </visual>
+    <collision name="ur10e_mount_plate_collision">
+      <origin xyz="0 0 0.01125" rpy="0 0 0" />
+      <geometry>
+        <box size="0.225 0.225 0.0225" />
+      </geometry>
+    </collision>
+  </link>
+
+  <joint name="ur10e_mount_plate_joint" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <parent link="ur10e_link" />
+    <child link="ur10e_mount_plate" />
+  </joint>
+
+  <!-- Robot A Mount Alias Frame per handoff (top of Vention plate) -->
+  <link name="robot_a_mount" />
+  <joint name="robot_a_mount_joint" type="fixed">
+    <origin xyz="0 0 0.0225" rpy="0 0 0" />
+    <parent link="ur10e_mount_plate" />
+    <child link="robot_a_mount" />
+  </joint>
+
+  <!-- UR10e Robot Instance (Robot A - Kettle Arm) mounted on top of Vention Plate at Z = 22.5 mm -->
+  <xacro:ur_robot
+    name="ur10e"
+    tf_prefix="ur10e_"
+    parent="ur10e_mount_plate"
+    joint_limits_parameters_file="$(find ur_description)/config/ur10e/joint_limits.yaml"
+    kinematics_parameters_file="$(arg robot_a_kinematics_file)"
+    physical_parameters_file="$(find ur_description)/config/ur10e/physical_parameters.yaml"
+    visual_parameters_file="$(find ur_description)/config/ur10e/visual_parameters.yaml"
+    safety_limits="false"
+    safety_pos_margin="0.15"
+    safety_k_position="20">
+    <origin xyz="0 0 0.0225" rpy="0 0 0" />
+  </xacro:ur_robot>
+
+  <!-- UR10e ros2_control Instance (Robot A - Kettle Arm) -->
+  <xacro:ur_ros2_control
+    name="ur10e"
+    tf_prefix="ur10e_"
+    kinematics_parameters_file="$(arg robot_a_kinematics_file)"
+    robot_ip="$(arg robot_a_ip)"
+    script_filename="$(arg script_filename)"
+    input_recipe_filename="$(arg input_recipe_filename)"
+    output_recipe_filename="$(arg output_recipe_filename)"
+    use_mock_hardware="$(arg use_mock_hardware)"
+    mock_sensor_commands="$(arg mock_sensor_commands)"
+    headless_mode="$(arg headless_mode)"
+    initial_positions="${xacro.load_yaml(initial_positions_file)}"
+    reverse_port="50001"
+    script_sender_port="50002"
+    reverse_ip="$(arg reverse_ip)"
+    script_command_port="50004"
+    trajectory_port="50003"
+  />
+
+  <!-- UR10e Robotiq 2F-85 Gripper (e-Series version mounting & connection) -->
+  <xacro:ur_to_robotiq
+    prefix="ur10e_"
+    parent="ur10e_tool0"
+    child="ur10e_robotiq_mount"
+    rotation="0.0"
+  />
+
+  <xacro:robotiq_gripper
+    name="ur10e_robotiq_gripper"
+    prefix="ur10e_"
+    parent="ur10e_robotiq_mount"
+    use_fake_hardware="$(arg use_mock_hardware)"
+    mock_sensor_commands="$(arg mock_sensor_commands)"
+    include_ros2_control="$(arg use_mock_hardware)"
+    com_port="/tmp/ttyUR">
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </xacro:robotiq_gripper>
+
+  <!-- ================================================================= -->
+  <!-- Gripper Tool Center Point (TCP) Frames (145mm from tool0 flange)   -->
+  <!-- ================================================================= -->
+  <link name="ur10_tcp" />
+  <joint name="ur10_tcp_joint" type="fixed">
+    <origin xyz="0 0 0.145" rpy="0 0 0" />
+    <parent link="ur10_tool0" />
+    <child link="ur10_tcp" />
+  </joint>
+
+  <link name="ur10e_tcp" />
+  <joint name="ur10e_tcp_joint" type="fixed">
+    <origin xyz="0 0 0.145" rpy="0 0 0" />
+    <parent link="ur10e_tool0" />
+    <child link="ur10e_tcp" />
+  </joint>
+
+</robot>

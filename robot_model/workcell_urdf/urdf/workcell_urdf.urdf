@@ -1,0 +1,418 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- This URDF was automatically created by SolidWorks to URDF Exporter! Originally created by Stephen Brawner (brawner@gmail.com) 
+     Commit Version: 1.6.0-4-g7f85cfe  Build Version: 1.6.7995.38578
+     For more information, please see http://wiki.ros.org/sw_urdf_exporter -->
+<robot
+  name="workcell_urdf">
+  <link
+    name="workcell_link">
+    <inertial>
+      <origin
+        xyz="-0.593797255716356 -0.385668138614317 -0.051970235881819"
+        rpy="0 0 0" />
+      <mass
+        value="34.5220163437167" />
+      <inertia
+        ixx="2.62636847397432"
+        ixy="-2.45602172587393E-06"
+        ixz="1.26858316041186E-05"
+        iyy="5.27918793252896"
+        iyz="0.0027570427856454"
+        izz="6.66496572856376" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://workcell_urdf/meshes/workcell_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://workcell_urdf/meshes/workcell_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <link
+    name="camera_link">
+    <inertial>
+      <origin
+        xyz="0.284245968795125 -0.533427620224727 0.484104268504244"
+        rpy="0 0 0" />
+      <mass
+        value="31.7042123435819" />
+      <inertia
+        ixx="1.84735261309238"
+        ixy="0.116115656641486"
+        ixz="-0.0321312019250961"
+        iyy="3.84736172101784"
+        iyz="0.0487366684782795"
+        izz="5.61853617470729" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://workcell_urdf/meshes/camera_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://workcell_urdf/meshes/camera_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="camera_joint"
+    type="fixed">
+    <origin
+      xyz="-0.309 0.1485 0.464900000000001"
+      rpy="3.14159265358979 0 3.14159265358979" />
+    <parent
+      link="workcell_link" />
+    <child
+      link="camera_link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="ur10e_link">
+    <inertial>
+      <origin
+        xyz="-0.444815968795125 0.292572379775273 -0.0192042685042439"
+        rpy="0 0 0" />
+      <mass
+        value="31.7042123435819" />
+      <inertia
+        ixx="1.84735261309238"
+        ixy="-0.116115656641486"
+        ixz="-0.0321312019250961"
+        iyy="3.84736172101784"
+        iyz="-0.0487366684782795"
+        izz="5.61853617470729" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://workcell_urdf/meshes/ur10e_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://workcell_urdf/meshes/ur10e_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="ur10e_basemount"
+    type="fixed">
+    <origin
+      xyz="-0.14843 -0.6775 0"
+      rpy="0 0 0" />
+    <parent
+      link="workcell_link" />
+    <child
+      link="ur10e_link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="ur10_link">
+    <inertial>
+      <origin
+        xyz="0.376754031204876 -0.298927620224727 -0.0192042685042439"
+        rpy="0 0 0" />
+      <mass
+        value="31.7042123435819" />
+      <inertia
+        ixx="1.84735261309238"
+        ixy="-0.116115656641486"
+        ixz="-0.0321312019250961"
+        iyy="3.84736172101784"
+        iyz="-0.0487366684782795"
+        izz="5.61853617470729" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://workcell_urdf/meshes/ur10_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://workcell_urdf/meshes/ur10_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="ur10_basemount"
+    type="fixed">
+    <origin
+      xyz="-0.97 -0.086 0"
+      rpy="0 0 0" />
+    <parent
+      link="workcell_link" />
+    <child
+      link="ur10_link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="kettle_link">
+    <inertial>
+      <origin
+        xyz="-0.158245968795125 -0.566927620224704 -0.0402042685042441"
+        rpy="0 0 0" />
+      <mass
+        value="31.7042123435819" />
+      <inertia
+        ixx="1.84735261309238"
+        ixy="-0.116115656641486"
+        ixz="-0.0321312019250961"
+        iyy="3.84736172101784"
+        iyz="-0.0487366684782795"
+        izz="5.61853617470729" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://workcell_urdf/meshes/kettle_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://workcell_urdf/meshes/kettle_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="kettle_joint"
+    type="fixed">
+    <origin
+      xyz="-0.434999999999999 0.181999999999977 0.0210000000000001"
+      rpy="0 0 0" />
+    <parent
+      link="workcell_link" />
+    <child
+      link="kettle_link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="cup1_link">
+    <inertial>
+      <origin
+        xyz="-0.388245968795126 -0.446927620224705 -0.0402042685042441"
+        rpy="0 0 0" />
+      <mass
+        value="31.7042123435819" />
+      <inertia
+        ixx="1.84735261309238"
+        ixy="-0.116115656641486"
+        ixz="-0.0321312019250961"
+        iyy="3.84736172101784"
+        iyz="-0.0487366684782795"
+        izz="5.61853617470729" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://workcell_urdf/meshes/cup1_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://workcell_urdf/meshes/cup1_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="cup1_joint"
+    type="fixed">
+    <origin
+      xyz="-0.204999999999999 0.0619999999999779 0.0210000000000001"
+      rpy="0 0 0" />
+    <parent
+      link="workcell_link" />
+    <child
+      link="cup1_link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="cup2_link">
+    <inertial>
+      <origin
+        xyz="-0.388245968795125 -0.566927620224705 -0.0402042685042441"
+        rpy="0 0 0" />
+      <mass
+        value="31.7042123435819" />
+      <inertia
+        ixx="1.84735261309238"
+        ixy="-0.116115656641486"
+        ixz="-0.0321312019250961"
+        iyy="3.84736172101784"
+        iyz="-0.0487366684782795"
+        izz="5.61853617470729" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://workcell_urdf/meshes/cup2_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://workcell_urdf/meshes/cup2_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="cup2_joint"
+    type="fixed">
+    <origin
+      xyz="-0.204999999999999 0.181999999999978 0.0210000000000001"
+      rpy="0 0 0" />
+    <parent
+      link="workcell_link" />
+    <child
+      link="cup2_link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="cup3_link">
+    <inertial>
+      <origin
+        xyz="-0.388245968795125 -0.686927620224705 -0.0402042685042441"
+        rpy="0 0 0" />
+      <mass
+        value="31.7042123435819" />
+      <inertia
+        ixx="1.84735261309238"
+        ixy="-0.116115656641486"
+        ixz="-0.0321312019250961"
+        iyy="3.84736172101784"
+        iyz="-0.0487366684782795"
+        izz="5.61853617470729" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://workcell_urdf/meshes/cup3_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://workcell_urdf/meshes/cup3_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="cup3_joint"
+    type="fixed">
+    <origin
+      xyz="-0.205 0.301999999999978 0.0210000000000001"
+      rpy="0 0 0" />
+    <parent
+      link="workcell_link" />
+    <child
+      link="cup3_link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+</robot>
