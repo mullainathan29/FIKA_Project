@@ -1,0 +1,87 @@
+Individual Final Report
+Design and Development Project II (VP774A)
+FIKA: a collaborative robotic coffee-serving workcell
+Malcom Paul
+University of Skövde · Double degree in Automation
+15 December 2026
+1. Your role and responsibilities
+I owned the human-machine interface (HMI) of the FIKA coffee-serving workcell and, later, its weighing subsystem. I joined late, and asked the course coordinator how to proceed. I then joined the robot-coffee team, who accepted me. They had no free work package, but after their first meeting we agreed that the HMI, which was part of Mullainathan's supervisory-controller work, was too much for him alongside the control logic, and I took it over entirely.
+My responsibilities changed in three steps:
+Until the 20 October presentation: I wrote the HMI requirements, chose the technology and built the customer and technician interfaces against a simulated backend.
+After the presentation: the team dropped the second "stylish" pouring mode, so I built a simpler HMI version over HTTP. When weight-based pouring was added, I took on the scale: soldering, wiring, firmware, calibration and platform assembly.
+Integration and demonstration: Mullainathan connected my HMI and scale to his supervisor. I supported him with repositories and installation guides, and set up the demonstration displays on 3 December.
+The table separates my work from the rest of the team's, based on our work-package split and on Mullainathan's report.
+[TABLE]
+Team member | Main contribution
+Me (Malcom) | Nuxt web HMI (customer and technician), ESP32 + HX711 scale hardware and firmware, installation guides
+Mullainathan | Supervisory controller, ROS 2 and PyBullet planning, bridges to the HMI and the scale, pouring logic
+Maritza | Vision: cup and kettle detection, camera-to-table calibration
+David | Robot programming on the UR robots, taught waypoints
+Safwan | Mechanical setup, grippers, kettle platform for the scale (I helped with its design)
+[/TABLE]
+My work serves the group's objectives in two ways. The HMI lets a non-technical visitor order and follow a coffee, and lets a technician tune and test the cell. The scale closes the loop on pouring, because the pouring angle depends on how much coffee is left in the kettle.
+2. Your technical contributions
+2.1 The HMI: requirements, technology and architecture
+Requirements and technology. I wrote the requirements by meeting each teammate to learn what their work package needed from the interface. My first attempt, alone with an AI assistant, failed because it lacked the project context. I identified two user types, the customer and the technician. I chose a web application (Nuxt 4 and Vue) over a Python desktop interface (Tkinter or similar): it speaks HTTP natively and opens on any device, so a visitor can order by QR code from their own phone instead of a tablet next to the robots, and it can be deployed online (Netlify). I also chose it because I already knew it well.
+Architecture. The screens read their data from a SupervisorBackend interface with two implementations selected by an environment variable: an in-browser simulation (default) and a WebSocket bridge to the real supervisor. I could therefore build and test the whole interface before the supervisor existed, and I defined the message protocol in advance (Figure A1).
+Screens. The customer flow has an order screen (glass size, milk, and Precision Brew, weighed on the scale, or Stylish Pour, a theatrical mid-air pour by both robots flagged as less precise) and a tracking screen. The tracking screen shows each state of the supervisor's state machine as it happens, which reduces the waiting time the user perceives. The PIN-protected technician mode has a dashboard with manual commands and a live log, a tuning page and a log page (Figures A3 and A4). The interface exists in five languages: English, Swedish, French, Spanish and German.
+Figure 1. Customer interface: glass size, milk and brewing experience (left), order tracking while the coffee is poured (centre), order ready for pickup (right).
+Second version. After the 20 October presentation the team dropped the Stylish mode, which simplified the user flow, so I built a reduced end-to-end version (branch test) over HTTP. The screen polls the Nuxt server every second. The Python supervisor also polls it for orders, which doubles as a heartbeat (the supervisor counts as offline after 10 s without one), and it reports each stage before running it (Figure A2). The supervisor starts every exchange, so it needs no server of its own, which was the simplest option for Mullainathan to integrate. The price was the technician mode. In the final system, Mullainathan used his own WebSocket bridge, kept the endpoints he needed and dropped some admin ones.
+Result. The customer interface and its tracking screen ran in the 3 December demonstration (Section 3.4).
+2.2 The weighing subsystem
+Why. The kettle's pouring angle depends on how much coffee remains, so the supervisor needs the kettle mass before and after each pour. The team added a scale made of a 5 kg load cell, an HX711 amplifier and an ESP32-C6 microcontroller.
+Hardware and first problem. The HX711 boards arrived unsoldered, so I soldered the load-cell wires to the board, wired it to the ESP32-C6 (data on GPIO 18, clock on GPIO 19) and assembled the load cell with Safwan's 3D-printed platform, which I helped design.
+Figure 2. Weighing subsystem: HX711 board with the load-cell wires soldered (left), load cell and cable under the 3D-printed platform (centre), kettle on the platform (right).
+Firmware and calibration. I wrote the firmware with PlatformIO. It accepts three serial commands: tare (average of 20 readings), calibration with a known mass (c<grams>) and raw reading. The calibration factor, the raw value divided by the known mass, is saved to flash. The mass streams at about 5 Hz, each value being the mean of 5 samples, and the firmware halts with a red LED if the HX711 does not answer, rather than send false values. I calibrated with the empty kettle, entering 620 g (a reference kitchen scale read 617 g). The data first left the ESP32 over USB serial. An HTTP protocol was planned but not implemented before the final demonstration, and Mullainathan's driver reads the serial stream.
+Result. The supervisor uses my scale at three points in each order: it checks that the kettle holds enough coffee for the requested dose, it derives the pouring angle (30 to 115 degrees) from the measured mass, and it measures how much was poured.
+3. Testing, evaluation and engineering judgement
+3.1 HMI tests
+I tested the complete user journey (order, tracking, pickup) on both versions of the HMI: first against the in-browser simulation, then against Mullainathan's simulated supervisor, including a pouring test he supervised. I chose full-journey tests because interfaces mostly fail at the transitions between states. The main finding was that the screen sometimes skipped steps, rarely and on a single state. The cause was an imprecise definition, shared between Mullainathan and me, of the requests carrying each state update, not a coding error. It disappeared once we defined that state precisely. Because the screen polls once per second, a very short state could also be missed, but I did not isolate that effect. My conclusion and the decision it led to: every state and message between the interface and the supervisor must be defined in writing before either side implements it.
+3.2 Scale tests
+I checked the scale against known masses and a reference kitchen scale. I chose this method because it needs no special equipment and tests the whole chain, from the load cell to the value shown on the PC.
+[TABLE]
+Object | Reference (g) | ESP32 (g) | Difference (g) | Note
+Empty cup | 273 | 274.0 | +1.0 (0.4 %) | Independent of the calibration
+Empty kettle | 617 | 620.6 | +3.6 (0.6 %) | Calibration object (620 g entered), not independent
+1 L water bottle | about 1000 (nominal) | 996.8 | -3.2 (0.3 %) | Nominal volume, so approximate reference
+[/TABLE]
+Figure 3. Scale verification. Top: cup on the reference scale (273 g) and on the ESP32 scale (274.0 g). Bottom: empty kettle on the reference scale (617 g) and on the ESP32 scale (620.6 g).
+All three readings are within 4 g. On a 90 to 120 mL dose that is 3 to 4 %, but the dosing logic uses the difference between two readings (kettle before and after the pour), in which a constant offset cancels, so the error on the dispensed mass is smaller. I saw stable readings but did not quantify the noise. My conclusion was that the scale is accurate enough for 90 to 120 mL doses, which supported using the measured mass to set the pouring angle and to check what was poured.
+Mullainathan's physical trials on 11 December used this scale as their instrument (34 trials, 32 completed). In one, the kettle lost 127.2 g for 120.5 g gross in the cup (paper cup included), and two pours near 747 g fill differed by only 0.7 g. I did not run these trials, but they show that the scale was precise enough to compare dispensed and delivered mass.
+The verification has limits: one comparison per object, a reference scale with no traceability, and a kettle check that is not independent of the calibration. To improve it, I would calibrate with a reference mass that is not a test object, repeat each measurement ten times at several loads between 100 g and 1 kg to get the standard deviation, log drift over 30 minutes, and test with a hot kettle and during a pour. The empty-kettle tare also needs a single versioned value: Mullainathan notes 620 g in the main system and 629 g in the backup.
+3.3 Safety, reliability, sustainability and ethics
+Safety by design. Ordering by QR code on the visitor's own phone keeps users away from the workspace, with no tablet next to the robots. The technician mode is PIN-protected because the cell is meant for the public. The HMI marks the supervisor offline after 10 s without contact, and the firmware halts if the scale is missing, since pouring depends on it. The risks I identified were a slightly off kettle grasp (which changes the pour), a glass slipping in the gripper, a user touching the robot, and a second device taking over an order. A software stop is not a safety-rated function: the physical emergency stop remains the reference.
+Reliability. Persistent logs named by subsystem make faults diagnosable. The Test fault button and the simulation's random faults let us test recovery.
+Sustainability. The team discussed coffee waste, cups, energy use and the effect on human work, and recorded them in the Sustainability Canvas. I cannot attribute individual ideas. Accessibility and ergonomics for non-technical users were my initiative.
+Ethics and privacy. The ordering flow asks for no personal data, only coffee preferences, and the system keeps none.
+3.4 System-level result: the 3 December demonstration
+On 3 December the HMI, the scale, the pouring and the vision all worked end to end. The end of the sequence did not: the robots should have returned to their home positions, but the kettle robot froze after putting the kettle down. A person in charge at ASSAR started the robot from a remote tablet. I set up the displays, with the digital twin and camera views on one screen and the status of the current order on another. Mullainathan's 11 December evaluation is in his report.
+Figure 4. The FIKA workcell stand with its display screens at the 3 December demonstration.
+4. Challenges, problem-solving and learning
+4.1 Challenges
+Defining requirements that fit the project (my hardest technical problem). Writing them alone with an AI assistant failed because it lacked the project context. Meeting each teammate one by one worked, because it showed how the HMI touched each work package.
+Following the project's changes of direction. The scope kept shifting: the Stylish mode was dropped, weighing was added, and the work moved from simulation to the physical cell. Reading GitHub and the shared cloud, so as not to disturb my teammates, was unreliable because some work was not pushed or was half-finished, so I still had to see each person. Next time I would sit down with each teammate at the start to understand the initial scope, and again at each change.
+An interface that is easy to integrate. I prepared the HMI endpoints for Mullainathan, but he left out several, mostly the admin ones, because I put too many features in from the start. Next time I would keep the integration preparation but build far fewer features and go to the essentials.
+Joining late. I introduced myself at the team meetings and explained what I could do. I was integrated without friction and would not change that.
+4.2 What I learned
+Most of my learning came from my teammates' work packages, since I already knew embedded firmware and web development:
+the pouring-angle method, a lookup table from mass to angle (Mullainathan);
+training a YOLO vision model and structuring its output for the supervisor (Maritza);
+controlling Universal Robots arms, a proprietary environment, from outside through Mullainathan's bridge, after using only Niryo and LeRobot robots driven from Python;
+real-time communication with WebSocket;
+soldering without flux.
+My view of testing changed. A good evaluation needs creativity to design the test and rigour to limit bias. Using a simulation as a test tool for the first time showed its limit, since Mullainathan had to correct a gap between his simulation and the real cell. A digital twin gives a relevant evaluation only if it is very faithful, and small mechanical imperfections made ours hard to keep faithful.
+5. Reflection on teamwork and your own contribution
+Planning, coordination and progress. I proposed ideas in team meetings but kept no record of which were adopted, so I name only those I can document. I created repositories for the HMI and scale code, and chose PlatformIO and Nuxt partly to avoid "it works on my machine". I wrote installation guides for Mullainathan, for the scale and the HMI. He followed them and plugged his Python backend into my Nuxt server without trouble, because front end and back end were cleanly split. On my own initiative I proposed the simplified interface and its structure, ergonomic for our tests and presentable for the presentation. I took on the HMI when no one else had the time, then the scale when the project needed it, and I set up the screens for the demonstration.
+What worked. Everyone was present and worked, and effort was as balanced as the split of tasks, which I do not always see in group projects. The clear front-end and back-end boundary allowed us to work in parallel.
+What could have been better. We aimed too high and underestimated the problem, especially the supervisory script and the pouring sequence. Part of the work was lost, including features I built that were later dropped.
+My strengths. My software and embedded background (web development, Arduino and PlatformIO firmware), which let the team stop worrying about the HMI and the software side.
+My areas for improvement. I should have been more critical and pragmatic. Because the UR10 robots were new to me, I accepted that what my teammates called feasible was feasible and did not challenge the plan's ambition. A more critical view might have made it more realistic.
+What I would do differently. I would sit with each teammate at the start to understand the scope and how it will change, build fewer and more essential features, agree in writing on every state and message between the interface and the supervisor before coding, and keep a record of my ideas in meetings.
+Appendix: figures and diagrams
+A1. HMI architecture, main branch. The screens use a backend interface with an in-browser simulation (default) and a WebSocket bridge to the supervisor. In my version the Python side of the bridge was defined but not implemented.
+A2. HTTP architecture, test branch. A reduced end-to-end version without the technician mode. The browser and the Python supervisor both talk to the Nuxt server over HTTP, and the supervisor starts every exchange.
+A3. Technician mode, dashboard. Robot, vision and communication status, manual commands for each robot, current order and live log.
+A4. Technician mode, fine tuning. Motion, serving sequence, scale dosing, vision, communication and simulation parameters.
+A5. Final system architecture (diagram by Mullainathan). My HMI and my ESP32 scale appear as the customer interface and the scale connected to his supervisor.
+A6. Order checks and fault recovery (diagram by Mullainathan). The scale checks at the start and end of an order, the vision gates and the operator's fault recovery.

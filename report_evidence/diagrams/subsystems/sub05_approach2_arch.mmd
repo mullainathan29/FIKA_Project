@@ -1,0 +1,10 @@
+flowchart TB
+    subgraph Inputs["Sensing & User Interface"]
+        direction LR
+        H["Web HMI"]
+        V["Overhead Vision"]
+        S["Weighing Scale"]
+    end
+    Inputs --> Sup["Central Supervisory Controller<br/>& Collision-Aware Motion Planner"]
+    Sup --> R1["Kettle Robot (UR10e)<br/>External Control"]
+    Sup --> R2["Cup Robot (UR10)<br/>External Control"]

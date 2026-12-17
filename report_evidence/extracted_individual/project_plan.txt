@@ -1,0 +1,145 @@
+ Project Plan
+Course: Design and Development Project IICourse code: VP774ATeam members: Mullainathan, David, Safwan, and Maritza Elizabeth
+1. Project Background
+This project will develop an automated coffee-serving system using one UR10 and one UR10e collaborative robot. The system will combine robot manipulation, vision, a web-based HMI, and supervisory control in an integrated automation task.
+A customer will place an order through the HMI. One robot will handle the cup, while the other will handle the coffee kettle and perform the pouring operation. The project will initially focus on a reliable black-coffee sequence using predefined objects and positions.
+2. Project Goal and Objectives
+Project Goal
+The goal is to develop and evaluate a functional robotic system that receives an order, verifies the required objects, coordinates two robots, and delivers coffee to a predefined serving position.
+Main Objectives
+Evaluate the available robots, grippers, camera, communication interfaces, and other equipment. 
+Develop the robot routines, vision system, HMI, supervisory controller, and physical setup. 
+Integrate the subsystems into a coordinated coffee-serving sequence. 
+Test the system’s functionality, safety, reliability, and performance. 
+Document the development process, technical decisions, and evaluation results.
+3. Scope and Limitations
+In Scope
+One UR10 and one UR10e using native controllers and PolyScope.
+Black-coffee serving using a predefined disposable cup and fixed object positions.
+Web-based customer and operator HMI.
+Python-based supervisory controller and state machine.
+Camera-based verification of the cup, objects, and workspace.
+Ethernet and/or digital I/O communication.
+Gripper adaptations and fixed object stations.
+Fault handling, process logging, and repeated system testing.
+Feasibility assessment of milk pouring, mug handling, and conveyor integration.
+Out of Scope
+Beverages other than coffee.
+Arbitrary objects or uncontrolled operating environments.
+External joint-level control or continuous trajectory streaming.
+ROS 2 as a required system component.
+Payment and user-account functionality.
+Commercial food-service certification.
+High-speed robot operation in the shared workspace.
+Milk pouring, mug handling, and conveyor integration will remain optional until the baseline black-coffee system operates reliably.
+4. Requirements and Success Criteria
+[TABLE]
+ID | Requirement | Priority | Verification
+R1 | The UR10 and UR10e shall perform the coffee-serving sequence. | Must | Both robots complete their assigned operations.
+R2 | The HMI shall accept a black-coffee order and display its status. | Must | Functional HMI test.
+R3 | The system shall detect and pick up a predefined disposable cup. | Must | At least 18 successful trials out of 20.
+R4 | Vision shall verify the cup, relevant objects, and pouring area. | Must | At least 90% correct verification.
+R5 | The robots shall coordinate cup holding, coffee pouring, and delivery safely. | Must | 20 dry cycles without collision or zone conflict.
+R6 | The system shall deliver black coffee to a predefined position. | Must | At least 18 successful cycles out of 20.
+R7 | The supervisor shall manage commands, status, timeouts, and faults. | Must | Communication and fault-injection tests.
+R8 | Native robot safety functions shall remain active. | Must | Safety review and dry testing.
+R9 | Milk pouring and mug handling may be added after successful cup-based operation. | Could | Separate handling and serving tests.
+R10 | Conveyor feasibility may be investigated. | Could | Feasibility assessment and optional trial.
+[/TABLE]
+The main KPIs are serving success rate, vision accuracy, cup-handling success, communication reliability, cycle time, and fault response.
+5. Technical Approach
+The baseline system will use a predefined disposable cup because it is lightweight and easier for the robot to grasp and handle. After reliable cup handling has been demonstrated, the system may be extended to support mugs as an optional improvement. A central PC will run a Python-based supervisory controller connected to a web-based HMI developed using HTML, CSS, and JavaScript. The supervisor will manage the process sequence, send high-level commands, monitor subsystem status, handle faults, and update the HMI.
+Robot movements will be programmed locally using PolyScope. The supervisor will send task commands such as PICK_CUP, POUR_COFFEE, POUR_MILK, DELIVER, and HOME. The robot controllers will return status messages such as READY, BUSY, DONE, or FAULT.
+For the baseline black-coffee sequence, one robot will pick up and hold the cup at the pouring position, while the other robot will handle the coffee kettle and pour the required quantity. Milk pouring will be added later as an optional extension. A Python/OpenCV vision system will verify the cup’s presence and position, the required objects, and the pouring area.
+Communication will initially be tested using digital I/O. Ethernet-based communication will also be investigated, subject to the capabilities of both robot controllers. The baseline system will use a fixed cup pickup station, while a conveyor will be evaluated as an optional addition.
+Fig.1 - Proposed system architecture for the collaborative robotic coffee-serving system.
+6. Work Packages and Responsibilities
+[TABLE]
+Work package | Description | Responsible person(s) | Expected result
+WP1 Robot Programming and Coordination | Develop the UR10 and UR10e PolyScope programs, define robot frames and task positions, test grippers, assess reachability, establish shared operating zones, and coordinate the robot sequences. | David (Lead) | Tested robot programs capable of performing the coordinated cup-handling and coffee-pouring sequence.
+WP2 Vision and Perception | Configure the camera, collect representative images, detect and verify the cup and relevant objects, monitor the pouring area, and evaluate vision accuracy. | Maritza Elizabeth (Lead) | A vision module that provides reliable cup, object, and workspace-verification results to the supervisor.
+WP3 HMI and Supervisory Controller | Develop the web HMI, Python supervisory controller, state machine, subsystem interfaces, communication logic, status monitoring, fault handling, and process logging. | Mullainathan (Lead) Safwan (Support) | An integrated application that receives orders, coordinates the system, displays progress, and handles faults.
+WP4 Mechanical Setup and Hardware Adaptation | Develop the physical setup required for reliable operation, including the fixed cup station, gripper adaptations, object fixtures, kettle and milk-container placement, and conveyor feasibility investigation. | Safwan (Lead) | Suitable mechanical arrangements and hardware adaptations supporting reliable cup handling, pouring, and object positioning.
+WP5 System Integration and Evaluation | Integrate the robots, HMI, supervisor, vision system, and mechanical setup; perform safety checks, end-to-end testing, KPI measurement, troubleshooting, and final demonstration preparation. | All members | A functional and experimentally evaluated collaborative robotic coffee-serving demonstrator.
+[/TABLE]
+7. Project Schedule and Milestones
+[TABLE]
+Milestone | Target date | Expected outcome
+M1 Project plan | 21.09.2026 | Project plan submitted
+M2 Plan presentation | 22.09.2026 | Plan presented and feedback collected
+M3 Feasibility assessment | 30.09.2026 | Hardware and technical approach confirmed
+M4 Subsystem prototypes | 09.10.2026 | Initial robot, vision, HMI, and mechanical functions tested
+M5 Sustainability workshop | 13.10.2026 | Sustainability Canvas presented
+M6 Mid-term presentation | 20.10.2026 | Progress and prototypes presented
+M7 System integration | 06.11.2026 | Main subsystems connected
+M8 Black-coffee prototype | 20.11.2026 | Complete baseline sequence demonstrated
+M9 Progress review | 24.11.2026 | Remaining issues identified
+M10 Practical presentation | 03.12.2026 | Integrated system demonstrated
+M11 Final improvements | 11.12.2026 | Testing and documentation completed
+M12 Final submission | TBD | Final report and presentation completed
+[/TABLE]
+Milk pouring, mug handling, and conveyor integration will be attempted only after the baseline system works reliably.
+8. Testing and Evaluation Plan
+Testing will begin with dry operation, followed by approved room-temperature liquid trials.
+[TABLE]
+Area | Test method | Success criterion
+Robot routines | Repeat local PolyScope tasks | 20 cycles without unhandled failure
+Cup handling | Detect, pick, hold, and deliver the cup | At least 18 successful trials out of 20
+Vision | Compare results with labelled observations | At least 90% correct verification
+HMI and communication | Submit orders and test commands, status, and timeouts | Correct operation and safe timeout response
+Robot coordination | Monitor shared-zone use | No collision or unauthorized zone entry
+Complete system | Repeat black-coffee order-to-delivery sequence | At least 18 successful cycles out of 20
+Fault handling | Introduce vision, communication, and robot faults | Correct fault state and operator message
+Cycle time | Record order-to-delivery time | Report average and variation
+Optional features | Test milk, mug, or conveyor if implemented | Evaluated after baseline success
+[/TABLE]
+9. Risks and Mitigation
+[TABLE]
+Risk | Probability | Impact | Mitigation or Plan B
+Communication differences between robots | Medium | High | Check controller versions early and use digital I/O as a fallback.
+Collision in the shared workspace | Medium | High | Use safe poses, low speed, zone interlocks, and dry testing.
+Cup or kettle slipping | High | High | Test objects early and adapt grippers or fixtures.
+Disposable cup deformation | Medium | High | Limit gripping force and use a supporting fixture.
+Inaccurate pouring or spillage | Medium | High | Calibrate pouring and begin with room-temperature water.
+Vision affected by lighting | High | Medium | Fix the camera and control lighting and object positions.
+Integration delays | High | High | Integrate regularly and remove optional features first.
+Limited laboratory access | Medium | High | Reserve lab time and use simulations or software mocks.
+Optional features delay the baseline | Medium | High | Complete black coffee before milk, mugs, or conveyor.
+Loss of files or programs | Low | High | Use GitHub, OneDrive, and regular backups.
+[/TABLE]
+The team will prioritize risks that could prevent the baseline black-coffee demonstration.
+10. Resources and Support Needed
+The project requires:
+UR10 and UR10e robots with controllers, teach pendants, PolyScope access, and documentation. 
+Suitable grippers, disposable cups, coffee kettle, fixed object stations, and a spill tray. 
+Camera, stable mounting, controlled lighting, and calibration equipment if required. 
+PC, Ethernet equipment, digital I/O components, cables, and power supplies. 
+Python, OpenCV, FastAPI, HTML, CSS, JavaScript, GitHub, and OneDrive. 
+3D printer, materials, and basic tools for gripper adaptations and fixtures. 
+ASSAR laboratory access and technical support for networking, electrical connections, and robot safety. 
+Supervisor approval before testing with liquids. 
+Milk-handling equipment, mug adaptations, and conveyor components are optional and will be considered only after the baseline black-coffee system is working reliably.
+11. Team Organization and Ways of Working
+The team will meet at least once a week at ASSAR for planning, development, and integration. Members will also work individually or in smaller groups during their free time, depending on task and laboratory availability.
+Each member will lead a work package and be supported by another member. All members will contribute to integration, testing, safety, documentation, and the final demonstration.
+Project time, tasks, decisions, progress, and test results will be recorded using:
+GitHub: Source code and version control 
+OneDrive: Documentation, task management, meeting notes, and timesheets 
+WhatsApp: Daily communication 
+Email: Formal communication 
+Knowledge will be shared through progress meetings, technical demonstrations, peer reviews, and cross-participation between work packages.
+12. Immediate Next Steps
+[TABLE]
+Action | Responsible | Deadline
+Confirm the project scope and work-package responsibilities | All members | Week 0
+Inspect the robots, grippers, camera, cups, kettle, and workspace | WP1 and WP4 | Week 1
+Record controller versions, available I/O, and network options | WP1 | Week 1
+Create the GitHub repository, OneDrive folders, and task board | WP3 with all members | Week 1
+Define the process states and subsystem interfaces | All members | Week 1
+Test robot reachability, grippers, and shared operating zones | WP1 and WP4 | Week 2
+Test communication between the PC and both robots | WP1 and WP3 | Week 2
+Develop an initial HMI and supervisor prototype | WP3 | Week 2
+Capture sample images and test cup detection | WP2 | Week 2
+Build and test the fixed cup pickup station | WP4 | Week 2
+Review conveyor feasibility and update the project plan | All members | Week 3
+[/TABLE]

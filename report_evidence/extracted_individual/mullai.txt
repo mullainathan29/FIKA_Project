@@ -1,0 +1,80 @@
+Individual Final Report
+Collaborative Coffee Robots (FIKA) at ASSAR
+Mullainathan Venkatachalapathy Hemamalini
+Design and Development Project II (VP774A), December 2026
+1. Role and responsibilities
+I led the supervisory controller work within WP3, HMI and Supervisory Controller, with Safwan named as support in the project plan. I also contributed to WP5, System Integration and Evaluation, which was shared by all team members (FIKA project team, 2026). FIKA was a two-robot coffee-serving workcell at ASSAR. The UR10e handled the kettle and the UR10 handled the cup. My role was to connect customer orders, arm motion, grippers, vision and weighing into a process that could tell when a step had actually finished and stop advancing when a required check failed.
+I developed the early SolidWorks workcell layout and prototyped a Python supervisor with the Nuxt interface and two URSim controllers. Appendix C shows my preliminary CAD views used to communicate the workcell layout. The simulator demo established the order-to-motion sequence and the HMI progress updates. It used illustrative arm movements and simulated weighing, gripping and pouring. As the project moved to the physical cell, I built the combined robot and workcell description and developed the ROS 2 and PyBullet supervisor, execution checks and pouring calibration. The work moved from showing that an order could trigger a sequence to determining whether the cell was in the right state to proceed.
+Malcolm developed the original Nuxt HMI and ESP32 scale firmware. Maritza developed the vision model and its camera-to-table mapping. David and Safwan taught the physical waypoints and developed the PolyScope programs and initial RTDE mapping. I extended the HMI, integrated the scale and vision interfaces, and built the bridge around the team's PolyScope workflow. I used the team's taught poses as inputs to optimization.
+Figure 1 shows the physical cell beside the tablet ordering interface and the monitoring display. The display brings the overhead camera and a top-down robot view together, giving the operator context for the station checks described in Section 2.
+Figure 1. The FIKA workcell at ASSAR with its ordering tablet and monitoring display.
+2. Technical contributions in WP3
+2.1 Shared motion planning and execution checks
+I developed the main supervisor (System A) around a unified PyBullet scene that included both arms, their tools and fixed workcell geometry. A separate scene for each arm would miss interactions between the two robots during pouring and retreat. I removed 18 inter-robot Allowed Collision Matrix exemptions from the audited SRDF file and applied a 20 mm model clearance threshold to sampled trajectories, including intervals when both arms moved. This gave me a way to screen plans against the same geometry before dispatch to the ROS 2 trajectory controllers. The Allowed Collision Matrix controls which link pairs are excluded from checks (MoveIt, n.d.).
+I also distinguished controller acceptance from verified completion. The execution verifier checked that feedback was fresh, joint and Cartesian errors were within tolerance, and the arm had settled. The documented thresholds included feedback age of at most 0.25 s, joint error of at most 0.015 rad, and tool position error of at most 8 mm. The gripper verifier used measured finger position to reject an empty closure before the software treated the object as attached. These checks addressed different failure modes. A goal can finish without a usable grasp, and a plausible arm pose can come from stale feedback.
+2.2 Order supervision and subsystem integration
+The seven preparation stages were kettle weighing, kettle positioning, cup pickup, cup positioning, pouring, kettle return and serving. I made the supervisor the authority for order progress and used WebSocket state snapshots to keep the customer and technician views consistent. I connected Malcolm's scale through a serial adapter and wrapped Maritza's vision interface so the supervisor could check station state. The software limited admission to one active order and withheld progress when a required observation failed. Recovery included readiness checks for controllers, scale and vision.
+For System B, I integrated the existing PolyScope workflow through a standalone bridge using Universal Robots' Real-Time Data Exchange interface (Universal Robots, n.d.-a). A local ownership lock gave System A and System B a shared mechanism for exclusive access on the host. This addressed contention over the robots and the serial scale while leaving the two implementations independently launchable. The backup retained different tare and pouring settings late in the project, so I would validate it separately before claiming equivalent dosing behaviour. Figure 2 pairs the customer progress tracker with the workcell model, showing customer progress alongside the model. Figures B1–B3 detail the architecture, order messages and fault transitions.
+Figure 2. Order progress beside the digital workcell.
+2. Technical contributions continued
+2.3 Pouring about the spout and dosing by fill
+PolyScope defines the TCP as a pose relative to the output flange (Universal Robots, n.d.-b). The earlier CAD estimate located the spout incorrectly for the physical kettle. I used the pendant-measured tool centre point (TCP), which shifted the modeled spout by approximately 37.6 mm. I then planned a tilt around the spout frame. For each tilt increment, the target flange translates to cancel the displacement that its rotation would otherwise produce at the spout. I solved those poses with inverse kinematics and seeded each solution from the previous one to favour a continuous trajectory. The offline audit recorded less than 1 mm of modeled spout drift. That result tested the geometry and implementation under the model assumptions.
+I used the net kettle mass and requested dose to select a baseline tilt from an empirical lookup table, then applied fill- and dose-dependent corrections to tilt and hold time. The mass measurement set the command before the pour, and a second measurement estimated the mass that left the kettle. The pour itself was timed. This distinction matters because variation in seating, initial fill and residual drips can change the amount that reaches the cup, even when execution reaches the requested tilt. Figure B4 shows where measured mass determines the tilt and hold time.
+2.4 Shorter paths while preserving taught targets
+From the 30 taught waypoints, I identified 13 functional targets to preserve and evaluated five trajectory profiles. The coordinated profile overlapped independent motions in selected windows while retaining the collision screening. The benchmark fell from 87.58 s for the baseline to 55.38 s for the coordinated profile, a simulated reduction of 36.8%. Across the five simulated profiles, the lowest modeled clearance was 23.8 mm. The profile comparison helped select a candidate for commissioning, with the physical cycle still subject to feedback checks, speed settings and pickup dwell.
+Figure 3 illustrates how the balanced profile changed the paths between functional targets. The coordinated profile was evaluated separately.
+Figure 3. Simulated tool-frame paths for the baseline and balanced profiles.
+3. Testing, evaluation and engineering judgement
+I used offline tests to verify invariants that are difficult to isolate on the physical cell, including spout drift, the audited collision exclusions, stale feedback and empty-grasp rejection. The audit and HMI/launcher suites passed 13 tests on 11 December after the pouring edits. The evidence records a separate 32-test pass on 2–3 December. The inventory later listed 34 tests, so these results do not establish a full post-edit 34-test pass.
+As part of the shared WP5 evaluation, I evaluated the coordinated profile on the physical cell on 11 December. The record contains 34 trials, with 32 completed and two stopped before pouring because of cup-presence or camera faults. Table 1 summarizes 28 completed trials grouped by pendant speed. No collision was reported in the completed runs. The 25.7 mm minimum clearance came from the model and was not a direct physical measurement. The timing groups were collected during tuning, so differences cannot be attributed to pendant speed alone.
+Table 1. Physical cycle times on 11 December 2026.
+[TABLE]
+Physical timing group | n | Range (s) | Mean (s)
+85% pendant, 60% software setting | 11 | 89.67–97.76 | 95.25
+100% pendant, 60% software setting | 17 | 84.80–91.46 | 87.61
+[/TABLE]
+I compared the mass lost by the kettle with the external cup reading (Table 2) to catch discrepancies between dispensing and delivery. The cup readings include the paper cup. Without a per-cup tare or a direct volume measurement, these trials indicate dosing behaviour and repeatability rather than absolute volume accuracy. The near-matched 120 mL pair at about 747 g fill differed by only 0.7 g on the kettle scale, but that pair alone cannot establish repeatability across the fill range.
+Table 2. Selected physical pour measurements on 11 December 2026.
+[TABLE]
+Net kettle fill (g) | Order (mL) | Kettle mass loss (g) | Gross cup (g)
+982.8 | 120 | 127.2 | 120.5
+876.7 | 90 | 97.6 | 90.9
+746.9 / 746.4 | 120 | 135.6 / 136.3 | 129.6 / 130.6
+289.4 | 120 | 119.2 | 113.3
+170.5 | 90 | 84.8 | 78.7
+[/TABLE]
+I retained the software speed cap and left 180 mL disabled pending calibration. The two lowest-fill cases were adjusted after testing and still need physical retests. Collision screening and task verification support engineering decisions, while the physical emergency stop remains the safety-rated stop. No physical electrical energy was metered, so the shorter simulated cycle does not establish an energy saving.
+4. Challenges, problem-solving and learning
+The most challenging problem was making the pour consistent. It could fail for geometric reasons even when the arm met its joint target, and it could vary with fill even when the spout stayed in place. I separated those questions by checking spout invariance offline and examining kettle and cup readings in the physical runs. Around 876 g net fill, earlier 120 mL trials near the flow onset produced 98.4–153.4 g of kettle mass loss. A later setting above that onset, with a shorter hold, yielded 130.1 g of kettle mass loss and 124.0 g gross in the cup. That result supported the adjustment as a candidate, but it needed repeated trials before I could establish a tighter dosing tolerance.
+The cup-return check taught me to test what the sensor could actually observe. In early runs the gripper could obscure a correctly placed cup. I moved the retreat ahead of the vision check so the camera could see the station when the supervisor made its decision. If I repeated the project, I would check camera visibility at every confirmation pose during layout design. I would also measure each empty cup, hold seating and fill conditions constant across repeats, and record the software and pendant speed settings with each run. Those changes would make the causes of variation easier to isolate.
+5. Reflection on teamwork and own contribution
+In the team-wide WP5, I helped bring the subsystems together through interfaces we could test independently. My part focused on the supervisor, subsystem integration and checking the resulting order sequence at the cell. The team could develop the HMI, scale, vision and PolyScope sequence in parallel. The taught waypoints gave me a starting point for path optimization, while the scale and vision interfaces let me replace some timing assumptions with checks on the physical process.
+My strongest contribution was tracing a failure across subsystem boundaries and turning it into a check the supervisor could apply. I could have agreed on shared frame, tare and completion conventions earlier. The 620 g main-system tare and 629 g backup tare illustrate why an interface needs a versioned definition and a verification measurement. In a future project I would review those conventions with the team before implementation, keep shared configuration under version control, and rerun the complete integration suite after final calibration changes.
+References
+FIKA project team. (2026). Project Plan, Design & Development Project II (VP774A), Section 6.
+MoveIt. (n.d.). Planning Scene.
+Universal Robots. (n.d.-a). Real-Time Data Exchange (RTDE) Guide. PolyScope Tutorials.
+Universal Robots. (n.d.-b). TCP Configuration. PolyScope 5 User Manual.
+Appendix A. Vision calibration
+The vision integration in Section 2.2 relied on a planar mapping from camera pixels to the table. Figure A1 shows the calibration check against reference points across that plane. It illustrates the mapping used to locate objects during station checks.
+Figure A1. Camera-to-table mapping checked against reference points.
+Appendix B. Technical diagrams
+B.1 System architecture
+The main system connects the customer and technician interfaces to planning, verification and sensor services. The ownership lock is shared with the backup so that only one local process has authority over the hardware at a time.
+Figure B1. Main ROS 2 supervisor and standalone PolyScope backup.
+B.2 Order execution
+The supervisor checks the order, available liquid and station state before execution. After pouring, cup and kettle return checks precede the completion update sent to the HMI. The highlighted intervals show where the coordinated profile overlaps selected arm movements.
+Figure B2. Order messages, execution checks and completion.
+B.3 State machine and fault recovery
+A movement reaches verified completion after target convergence and settling. Grasp failure, invalid sensor state or a controller error can halt task progression, and fault clearance returns the order to readiness checks.
+Figure B3. Supervisory states and transitions to a task fault.
+B.4 Pouring calibration
+The model removes the kettle tare and checks available liquid. It combines lookup-table interpolation with empirical corrections to set the tilt and hold time for the spout-centred trajectory.
+Figure B4. From kettle mass and requested dose to tilt and hold time.
+Appendix C. Preliminary SolidWorks workcell views
+I prepared these views during layout development to communicate arm placement, the table extension and the camera support. Figures C1–C4 are preliminary CAD views. The final assembly includes the grippers and final mounts.
+Figure C1. Isometric view of the preliminary workcell.
+Figure C2. Plan view showing the robot bases and table extension.
+Preliminary CAD elevations
+Figure C3. First elevation of the two arms and work surface.
+Figure C4. Second elevation showing the camera support beside the arms.

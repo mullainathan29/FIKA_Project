@@ -1,0 +1,84 @@
+Front Page
+Individual Report
+Project Name:
+Subject Name, Code
+Student Name:
+Instructure Name:
+Submission Date:
+1. My Role and Responsibilities
+The project was split into five work packages: robot programming (David), vision (Maritza), supervisory control (Mullainathan), HMI and weight scale (Malcom) and mechanical design (me). My responsibility was the mechanical adaptation and support for the system. In practice I worked on three tasks: designing and 3D printing a new plate for the weight scale, programming the cup-handling robot Koppi-bot (UR10) in PolyScope, and supporting David with the pouring experiments for Kanna-bot (UR10e).
+My role changed after about one month, when I moved most of my effort from mechanical drawing to robot programming, mainly because I was more interested in it. From then on David programmed Kanna-bot and I programmed Koppi-bot.
+Contribution to the group objectives. The plate I designed and printed was used in the practical presentation. It makes the kettle settle in the same place on the scale every time Kanna-bot puts it back, which keeps the weight reading reliable. My PolyScope program ran the standalone demonstration, and every position was also recorded in the supervisory controller, so that Mullainathan’s package could reproduce the motion in the digital twin.
+I also proposed placing the scale in the human-robot shared zone, with the kettle on it by default. It was first planned inside the robot workspace, between the two robots. In the shared zone, the kettle is weighed at the start of the sequence without an extra robot move. In addition, I lowered the protective-stop force threshold (Section 3.3), made the cable and lid adaptations (Section 2.3). I also proposed the robot names; the group voted for Kanna-bot and Koppi-bot (Swedish for kettle and cup). This adds nothing technically, but it makes the near-identical UR10 and UR10e easy to tell apart and friendlier for non-expert users.
+A camera mount and a purpose-made gripper adaptation for the cup and kettle were also in my mechanical scope, but were not finished and are future work.
+2. My Technical Contributions
+2.1 Weight-scale plate with centering wedges
+What and why. The original scale plate was 98 mm in diameter and 2 mm thick, smaller than the 140 mm base of our kettle. A kettle placed slightly off-centre could tip or slip off, and part of its load would overhang the plate. I designed and 3D printed a larger plate that carries the whole base and guides the kettle back to the same position.
+Approach. I measured the original plate and the kettle base. The most important feature to keep was the screw hole that fixes the plate to the load cell, so I kept a Ø5 mm hole 20 mm from the plate centre. I then modelled the new plate in Autodesk Inventor (Appendix A): Ø140 mm and 2.2 mm thick, with three wedges at 0°, 120° and 240°. Each wedge covers ±10° of arc (about 26 mm) and is 3 mm high with a 3.16 mm flat top. It starts at the plate edge and extends 5 mm beyond it, and its sloped face is a lead-in that slides the edge of the kettle base back towards the middle (Figure 1). I sliced the model in Bambu Studio and printed it in PLA.
+Design choices. I started with three wedges because three evenly spaced contacts are the minimum needed to locate a round base, and I would only have added a fourth if this had failed. The 3 mm height was an initial assumption, with 5 mm as the fallback. I also considered curved edges and higher wedges, and the wedge idea came from discussions with David and Malcom. 3D printing gives a reproducible part straight from the CAD model.
+Figure 1: The printed plate (Ø140 mm) on the load cell with its three centring wedges: (a) top view, (b) side view.
+Result. The first print worked without iteration and was used in the practical presentation, with Malcom taring the scale for the new plate. In the Inventor simulation, the kettle slid to the centre every time it landed off-centre, but it stayed off-centre when its centre started 50 mm from the plate centre. This sets the capture range of the design (Section 3.2). 
+2.2 Koppi-bot program and robot handshake
+What and why. I programmed Koppi-bot in PolyScope, the native environment of the UR10. It picks up the empty cup, carries it to the pouring pose, waits during the pour, serves the coffee and returns home. I used MoveJ for most movements and MoveL only where the tool had to follow a straight line. Speed and acceleration stayed at their defaults and the grip pose was taught manually. Every taught point had to be collision-free, so I checked each one by hand on the robot.
+Coordination with Kanna-bot. The robots work in the same area, so David and I planned both sequences together so that their movements do not overlap. They exchange seven hard-wired digital signals between their controllers (Table 1), set with the Set function inside each program. David defined the signal assignment; I supported its implementation and wrote the Koppi-bot side. For example, Kanna-bot waits for “Koppi in safe position” before it moves, which keeps the sequence in order and prevents collisions.
+Table 1: Digital I/O signals between the robot controllers (a common 0 V line connects both).
+[TABLE]
+Signal | Sender → receiver | Wiring
+Start Koppi | Kanna-bot → Koppi-bot | DO 03 → DI 03
+Kettle in pouring position | Kanna-bot → Koppi-bot | DO 00 → DI 00
+Pouring done | Kanna-bot → Koppi-bot | DO 01 → DI 01
+Kanna home | Kanna-bot → Koppi-bot | DO 02 → DI 02
+Cup in pouring position | Koppi-bot → Kanna-bot | DO 04 → DI 00
+Koppi in safe position | Koppi-bot → Kanna-bot | DO 05 → DI 01
+Koppi home | Koppi-bot → Kanna-bot | DO 06 → DI 02
+[/TABLE]
+Problem and fix. During testing, Kanna-bot started to move although Koppi-bot was not yet in its safe position. When a program is stopped half-way through, the digital outputs keep their last state, so the next run saw a leftover “safe” signal that was no longer true. This could trigger the wrong sequence and risk a collision. We now initialise all outputs at the start of the program.
+Result. Koppi-bot grips the cup, carries it to the pouring position and serves the coffee without any collision. 
+2.3 Cable and lid adaptations
+The Koppi-bot gripper cable is tied to the robot body so that it cannot interfere with the movement. The kettle is a plain, non-electric conical kettle whose lid must be pressed before water flows, so a cable tie holds the lid mechanism down and Kanna-bot can pour just by tilting. Both are quick fixes that were not based on measurements. A purpose-made gripper adaptation would be more repeatable, which is why I list it as future work.
+3. Testing, Evaluation and Engineering Judgement
+My own testing was limited to the pouring experiment, which I ran with David, and informal checks of the plate.
+3.1 Pouring-angle experiment (with David)
+Method. We wanted to know how much liquid reaches the cup for a given tilt of the kettle. Kanna-bot held the full kettle at the initial pouring pose and Koppi-bot held the cup at the pouring position. We tilted the kettle about the Y axis in 4° steps until the first liquid came out and noted that angle. Then, we weighed the poured water on a kitchen scale after each 4° step until the kettle was empty, and repeated the whole run once.
+Results and conclusions. Nothing pours until a first-pour angle is passed, and the poured mass is not linear in the tilt angle. A rule of the form “angle proportional to volume” therefore cannot work, and David turned the measurements into a lookup table with interpolation, which is his part of the work. We also saw that the sudden stop after each step made the kettle overshoot and the water moving back-and-forth, which adds scatter to the poured amount. 
+3.2 Plate evaluation
+I checked the plate in the Inventor simulation (Section 2.1) and by placing the kettle on the real scale three times. Each time, the kettle centred itself and the reading was stable, but I did not record the results. This evaluation was too thin. Three trials without logged data do not demonstrate repeatability, and the plate only works because Kanna-bot always picks the kettle from the same fixed point, so the landing error stays small. If the handle position came from a camera, the placement error could exceed the roughly 50 mm limit seen in the simulation and the plate could fail. A better test would place the kettle at controlled offsets (for example 0 to 50 mm in 10 mm steps, towards and between wedges), repeat each at least ten times, and record the final offset and scale reading with mean and standard deviation. This would show the true capture range.
+3.3 Safety, reliability, sustainability and ethics
+Safety. I lowered the protective-stop force threshold to 100 N, the lowest value I could set. It was not demonstrated, because the minimum demonstration needs no human in the robot workspace: people interact only through the HMI and take the coffee once the robots have left the shared space. The value was not derived from a risk assessment, so I cannot claim it is safe for contact with a person. Before people work alongside the robots, I would run a risk assessment, test the stop and add guarding. 
+Reliability. The stale-signal fault shows that the handshake needs a known start state. Initialising the outputs fixes restarts, but a missing or stuck signal would still leave a robot waiting indefinitely, so I would add timeouts and a fault state. 
+Sustainability and ethics. The plate used 40 g of PLA and about 54 minutes of printing, and the first print was usable, so no material went into reprints. Water was the only consumable in the experiment, and I did not record how much was used. A robot that takes over a simple, repetitive task such as serving coffee frees the operator for work that needs human contact, so the design should support staff rather than replace them.
+4. Challenges, Problem-Solving and Learning
+Most challenging problem. The hardest problem for me was the relationship between tilt angle and poured liquid, which is not linear. 
+Approach. My first idea was to relate flow rate to time instead of angle. I assumed that as the kettle tilts towards the pose of maximum flow, the flow rate rises, stays constant while the kettle is held, and falls to zero as the kettle is tilted back (Figure 2). The poured volume is then the area under the curve and could be controlled through the time at maximum flow. This is a simplification, because the flow rate also depends on the water level, which drops during the pour, so I would expect the real plateau to decline slowly. As I had no time to test the idea, we took the simpler route of measuring the pour directly (Section 3.1).
+Figure 2: Idealised flow-rate profile of one pour (concept only, not measured data).
+What I would do differently. I would test the flow-rate idea first, controlling time with smooth, ramped tilting instead of stop-and-go steps, and I would read about liquid pouring before experimenting. Trial and error did little harm here, but research first would have shown the best method early.
+New knowledge and skills. Autodesk Inventor and PolyScope were both new to me, and I gained practice in experimentation and hypothesis testing. My KUKA experience transferred well: defining a safe position before committing to a pick or place pose, TCP calibration, setting coordinate systems and selecting tools all applied directly to the UR robots.
+How my view of testing changed. I used to work by trial and error. This project showed me that educated testing costs fewer resources: research first, then a clear method with recorded results. Short time and an unclear goal pushed us to trial and error here, and my plate checks left no data. In future I would write a short test plan and log results, even for quick checks.
+5. Reflection on Teamwork and My Own Contribution
+Planning and coordination. One member would call a meeting and the group agreed a time; we communicated on WhatsApp and face to face in the lab. David and I sometimes led the meetings: we set the agenda, collected progress updates and opened the discussion on what to do next. I kept the meeting notes in a shared OneDrive folder. I planned the experiments and robot sequences with David, and designed the plate with Malcom.
+What worked and what could be improved. The teamwork was very good: everyone was eager to contribute and looked for tasks to take or colleagues to support, being present together at ASSAR helped, and the integration went smoothly. What did not work was our Kanban board in Notion, which we set up but did not maintain because it felt like another chore. In hindsight, a visible weekly goal list would have given us a clearer purpose each week. 
+Strengths and areas for improvement. My main strength is robot programming, which I enjoyed most; my KUKA background helped me to work carefully, with safe positions and manual verification of every waypoint. My main area for improvement is CAD modelling. I was already busy with the Koppi-bot program, and the system could still run without the printed parts, using quick fixes that were not based on measurements. That made the delay tolerable, but the setup was less repeatable in the meantime.
+What I would do differently. I tend to over-think tasks I am not familiar with and plan for perfection. Next time I would start with what I know, for example a rough CAD model of the plate, and ask a teammate who knows CAD for guidance instead of waiting.
+Appendix A: CAD Drawing and Print Data
+A.1 Dimensioned drawing of the new plate (Autodesk Inventor)
+Figure A1: Top view (R70, Ø5 hole 20 mm from the centre, three wedges at 120°).
+Figure A2: Side view (plate 2.2 mm thick; wedge 3.00 mm high with a 3.16 mm flat top).
+A.2 Plate specification
+Table A1: Original and new scale plate, and kettle data.
+[TABLE]
+Item | Original plate | New plate
+Diameter | 98 mm | 140 mm (R70)
+Thickness | 2.0 mm | 2.2 mm (5.2 mm including wedges)
+Mounting hole | – | Ø5.0 mm, 20 mm from the plate centre (plus a Ø2 mm centre hole)
+Wedges | none | 3 at 0°/120°/240°; ±10° of arc (about 26 mm); 3.00 mm above the plate top; 3.16 mm flat top; from R70 to R75
+Kettle | – | base Ø140 mm; 620 g empty, about 1620 g full (load cell range 5 kg)
+[/TABLE]
+A.3 Print settings (Bambu Studio)
+Table A2: Slicer settings used for the printed plate.
+[TABLE]
+Parameter | Value
+Printer / nozzle | Bambu Lab H2S, 0.4 mm
+Material | Bambu PLA Basic
+Layer height / infill / supports | 0.2 mm / 50 % grid, 3 wall loops / tree supports (auto)
+Print time / filament | about 54 min / 40.3 g
+[/TABLE]

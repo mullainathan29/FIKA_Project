@@ -1,0 +1,5 @@
+flowchart LR
+    A["Overhead Camera<br/>(1080p Webcam)"] --> B["Perspective<br/>Calibration"]
+    B --> C["Pose-Estimation<br/>Vision Model"]
+    C --> D["Position & Angle<br/>Tolerance Check"]
+    D --> E["Supervisory<br/>Controller"]

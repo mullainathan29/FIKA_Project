@@ -1,0 +1,46 @@
+flowchart TD
+  Start(["Order Accepted (IDLE -> PLANNING)"]) --> ScaleCheck
+
+  subgraph ScaleGate["Scale Checks (scale_driver.py)"]
+    ScaleCheck["check_kettle_has_coffee(dose_ml)\nESP32 USB (/dev/ttyACM* 115200 baud) or Dummy Sim"]
+    ScaleCheck -->|"fail_comm / fail_invalid / fail_unstable\nor pre_net < dose_ml + 50g"| ScaleFault["TASK_FAILED (Order Rejected)"]
+    ScaleCheck -->|"OK: pre_net >= dose_ml + 50g"| AngleCalc["compute_pouring_angle_from_weight(pre_net, dose_ml)\nClamped 30..115 deg"]
+    AngleCalc -->|"ValueError (out of range)"| ScaleFault
+  end
+
+  AngleCalc -->|"OK"| VisPre
+
+  subgraph VisionPre["Pre-Motion Vision Gate (vision_bridge.py: Mode A / B / C)"]
+    VisPre["verify_kettle_ready() + verify_cup_ready(cup_id) + verify_serving_clear()\nChecks: camera_ok, fresh ts, conf>=80%, XY<=25mm, orient<=15deg"]
+    VisPre -->|"Missing kettle/cup, stale ts, low conf,\nbad pose, camera fail, serving occupied"| VisPreFault["TASK_FAILED (Pre-Motion Vision Fault)"]
+  end
+
+  VisPre -->|"All Verified"| ArmPick["GRIPPING -> VERIFYING_GRASP -> EXECUTING\nPick Kettle & Cup, Move to Pour Pose"]
+
+  subgraph PourGate["Pre-Pour Vision & Pour Execution"]
+    ArmPick --> VisAbsent["verify_objects_absent_for_pour(cup_id, 1.5s)\nConfirm kettle & cup lifted off stations"]
+    VisAbsent -->|"Still detected at rest or camera fail"| PourFault["TASK_FAILED (Pre-Pour Vision Fault)"]
+    VisAbsent -->|"Both Absent"| PourExec["POURING -> SERVING\nTilt around Kettle_Tip_TCP + P7 Serve + P8 Retreat"]
+  end
+
+  subgraph ReturnVerify["Post-Serve & Post-Kettle Return Verification"]
+    PourExec --> VisCupRet["verify_cup_returned(cup_id)\n(Runs after P8 UR10 retreat clears camera view)"]
+    VisCupRet -->|"Not detected / camera fail"| RecovWait["TASK_FAILED (Recoverable Pause)\nwait_for_fault_recovery()"]
+    VisCupRet -->|"Cup Verified"| ReturnKettle["Return Kettle to Scale & Open UR10e (0.389 rad)"]
+    ReturnKettle --> VisKettleRet["verify_kettle_returned(timeout=3.5s polling)"]
+    VisKettleRet -->|"Not detected / camera fail"| RecovWait
+    VisKettleRet -->|"Kettle Verified"| PostScale["0.8s settle -> scale.read_mass_g()\ndispensed_g = pre_mass - post_mass\nerror_g = dispensed_g - dose_ml"]
+  end
+
+  PostScale --> Done(["P10 Home -> TASK_COMPLETED -> 5s -> IDLE"])
+
+  subgraph FaultRecovery["Operator Fault Recovery (clear_fault)"]
+    ScaleFault --> ClearCmd["Operator clicks Clear Fault (clear_fault)"]
+    VisPreFault --> ClearCmd
+    PourFault --> ClearCmd
+    RecovWait --> ClearCmd
+    ClearCmd --> ReVerify["Re-verify: ROS2 controllers ready +\nScale connected & >= minRequiredCoffeeG +\nCamera OK & missing kettle/cup resolved"]
+    ReVerify -->|"Unresolved"| StayFault["Reject clear_fault (Stay in TASK_FAILED)"]
+    ReVerify -->|"Resolved (from wait_for_fault_recovery)"| ResumeOrder["Resume Paused Order Step"]
+    ReVerify -->|"Resolved (from aborted order)"| ResetIdle["Return to IDLE (READY)"]
+  end

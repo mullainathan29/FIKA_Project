@@ -1,0 +1,91 @@
+VP774A Design & Development Project II
+Individual Project Report
+Autumn semester 2026
+Student: Maritza Elizabeth Albán Escobar
+Course responsible: Dr. Anna Syberfeldt
+Introduction and Project Context
+Collaborative robotics is becoming increasingly relevant in automation, enabling robots to perform tasks in shared or coordinated workspaces. These applications require robots to obtain information about their surroundings to support reliable and adaptable operation. In this context, computer vision and sensor-based approaches play an important role in recognizing objects and providing environmental information for robotic tasks. Recent research also highlights the growing integration of computer vision and artificial intelligence to improve the perception and decision-making capabilities of collaborative robotic systems (Montini et al., 2024; Cherubini & Navarro-Alarcon, 2021; Cohen et al., 2025).
+For robotic manipulation, detecting an object is not sufficient; its position and orientation must also be estimated to determine how the robot should interact with it. Object pose estimation has therefore become an important research area, with methods based on visual features, deep learning and key point localization (Guan et al., 2024; Chen and Gu, 2023). Approaches that combine object detection with key point estimation provide additional geometric information that can support more meaningful localization than bounding boxes alone (Guan et al., 2024; Chen & Gu, 2023; Maji et al., 2022).
+This project, Collaborative Robotic Coffee Serving System, aims to develop a coffee-serving application using UR10 and UR10e collaborative robots. The work was divided into five work packages, with my contribution focused on WP2 – Vision and Perception, responsible for developing a vision subsystem to detect and verify the objects required for the serving process.
+My role and my responsibilities
+I led WP2 – Vision and Perception, which focused on developing the vision subsystem for object detection and verification. The work was organized into six development stages, each linked to specific subsystem requirements derived from the overall project requirements, as summarized in Table 1.
+Table 1. WP2 Development Stages and Subsystem Requirements
+[TABLE]
+Development stage | Associated subsystem requirements
+Image Acquisition | WP2-SR1: The subsystem shall acquire images covering the defined workspace under intended operating conditions.
+Workspace Calibration | WP2-SR2: The subsystem shall map image coordinates to the calibrated workspace coordinate frame.
+Object Detection and Pose Estimation | WP2-SR3: The subsystem shall identify the predefined cups and kettle. WP2-SR4: The subsystem shall estimate object positions and relevant orientations within the calibrated workspace.
+Vision Subsystem Verification | WP2-SR5: The subsystem shall demonstrate reliable detection and pose estimation against defined performance criteria.
+Communication and Integration | WP2-SR6: The subsystem shall provide structured object verification and pose information for use by the supervisory controller.
+Integrated System Validation | WP2-SR7: The subsystem shall provide vision information to support object handling and the coffee-serving sequence.
+[/TABLE]
+Technical Contributions and Implementation
+This section describes the development and implementation of the WP2 vision subsystem, covering image acquisition, workspace calibration, object detection and pose estimation, and the integration of these components into a single verification workflow. The testing and evaluation of the subsystem are presented separately in Section 4.
+Image Acquisition
+The vision subsystem used a Logitech HD 1080p camera provided by ASSAR. As a team, we established a dedicated interaction area for placing the kettle and cups during the coffee-serving process. The camera was mounted in a fixed overhead position to maintain a consistent view of this area. Image acquisition was implemented in Python using OpenCV, with the camera configured to provide a resolution of 1920 × 1080 pixels.
+Image Processing and Workspace Calibration
+To establish a spatial reference for the vision subsystem, a perspective calibration was performed using the workspace board. Four reference points corresponding to the board corners were selected in the original camera image, and the board's physical dimensions were defined as 410 × 310 mm. These correspondences were used to calculate a homography transformation and establish the pixel-to-millimeter scale ratio for the workspace.
+The homography was applied using OpenCV's cv2.warpPerspective() to rectify the image and obtain a top-down representation of the workspace. During operation, cv2.perspectiveTransform() was used to project individual image points into the rectified plane, and the scale ratio was applied to express their positions in millimeters. Figure 1 illustrates the calibration process, showing the selected reference points in the original image and the resulting rectified workspace.
+Figure 1. Perspective calibration of the workspace: selected board corners in the original camera image (left) and the resulting rectified board image (right).
+Object Detection and Pose Estimation
+The initial approach used conventional OpenCV techniques, including edge, contour and circle detection. However, these methods produced frequent false detections and missed objects due to the cups' multiple circular profiles and variations in lighting and shadows. A pretrained YOLO Detection model was then evaluated and provided better cup detection, but it lacked a suitable kettle class. Furthermore, estimating positions from bounding-box centers worked reasonably well for circular cups but was unreliable for handled cups, as the bounding-box center did not correspond to the center of the cup base. These limitations motivated the development of a custom YOLO Pose model.
+Dataset preparation and annotation
+A custom dataset was prepared with three classes: circular cups, handled cups and the kettle. Roboflow was used for class organization and automatic labelling, while CVAT was later used to combine bounding boxes and key point annotations. To increase data variability, three augmented versions were generated per training example, applying rotations between -10° and +10°, brightness changes between -15% and +15%, and exposure changes between -10% and +10%. The final dataset contained 686 images, divided as shown in Table 2.
+Table 2. Dataset distribution.
+[TABLE]
+Dataset split | Images | Purpose
+Training | 580 | Model weight optimization
+Validation | 65 | Monitoring performance during training
+Test | 41 | Independent model evaluation
+Total | 686 | 
+[/TABLE]
+Pose estimation and key point definition
+Three key points were defined for each object class to support position and orientation estimation. For circular cups, only the first point, located at the base center, was used; the other two positions were retained for compatibility with the common annotation structure. For handled cups, two points represented the handle and a third marked the base center. For the kettle, points were placed at the handle, spout and base center. Figure 2 shows an example of the bounding-box and key point annotations created in CVAT.
+Figure 2. Bounding box and key point annotations for the cup and kettle classes in CVAT.
+The annotations were exported and used to train a YOLO26n-Pose model in Python with Ultralytics, initialized with pretrained weights. The model was configured for three classes and three key points per object, using an image size of 640 × 640 pixels, a batch size of 8 and up to 100 epochs, with an early-stopping patience of 20 epochs. Training was performed on a GPU, and the best-performing checkpoint, best.pt, from the kettle_yolo26n_pose_v5 run was selected for subsequent inference.
+Communication and Integration
+The vision workflow was first developed in a Jupyter Notebook to test individual steps, visualize intermediate results and refine the algorithm. It was then integrated into a Python module through the CoffeeVision class. Its initialization method loads the trained model and calibration parameters and connects to the camera, while run_verification() captures frames, processes detections and checks them against predefined workspace targets. The method returns a dictionary containing verification vectors for the kettle and both cup types, an overall success flag, the number of attempts and the termination reason. A separate main.py script initializes the class and handles the results, providing a simple interface for the supervisory software without exposing the internal vision-processing steps.
+Testing, Evaluation and Engineering Judgement 
+The vision subsystem was evaluated in two stages. First, the accuracy of the camera calibration and coordinate mapping was assessed independently of the detection model. Then, the position and orientation estimates produced by YOLO Pose were evaluated under different object positions and image conditions.
+Calibration Accuracy and Coordinate Mapping
+To evaluate the spatial accuracy of the camera calibration, a reference grid was created on a sheet of paper, with points spaced 50 mm apart along both axes. A total of 48 points were manually selected in the rectified image, and their calculated coordinates were compared with their known physical positions (Figure 3). The resulting calibration errors are summarized in Table 3.
+Figure 3. Manual selection of reference points on the rectified workspace image.
+Table 3. Calibration accuracy
+[TABLE]
+Metric (mm) | X-axis | Y-axis
+Mean signed error | +0.21 | +1.23
+Standard deviation | 0.62 | 0.63
+Mean absolute error | 0.46 | 1.23
+Maximum absolute error | 2.00 | 2.50
+[/TABLE]
+The mean absolute errors were below 1.3 mm for both axes, with maximum errors of 2.0 mm and 2.5 mm. These results characterize the accuracy of the coordinate mapping and provide a separate reference when interpreting the position errors obtained from YOLO Pose.
+YOLO Pose Position and Orientation Evaluation
+The model was evaluated by comparing its estimates with reference positions measured from the images using the established image scale. Circular cups were tested at three workspace positions, while the kettle was evaluated at four positions and different rotations. Additional tests introduced lighting changes and table movement. Figure 4 shows an example of the detection and position/orientation verification output, while Table 4 summarizes the quantitative results.
+Figure 4. Example of YOLO Pose detection and position/orientation verification for a cup and the kettle.
+Table 4. YOLO Pose evaluation results
+[TABLE]
+Object | Test condition / metric | Mean error | Standard deviation
+Circular cup | Three positions – X (mm) | 1.37 | 1.71
+ | Three positions – Y (mm) | 1.61 | 2.39
+ | Lighting changes – X (mm) | 0.02 | 1.24
+ | Lighting changes – Y (mm) | 1.07 | 1.80
+Kettle | Four positions and rotations – X (mm) | -3.71 | 7.30
+ | Four positions and rotations – Y (mm) | -4.82 | 5.35
+ | Orientation (°) | -0.21 | 4.12
+ | Lighting changes – X (mm) | -9.67 | 2.12
+ | Lighting changes – Y (mm) | 4.12 | 1.23
+ | Lighting changes – orientation (°) | -1.85* | 8.58*
+[/TABLE]
+Note. Angular statistics for the kettle lighting test exclude the incorrect spout detection.
+Circular cup estimates were generally close to the reference positions. Larger errors occurred when shadows affected the cup base, particularly at one of the tested positions. Moving the table improved the detection results. Under additional lighting and movement tests, most estimates remained stable, although unclear images occasionally produced larger deviations. Under the intended operating conditions, most circular cup estimates were within the defined radial tolerance of 5 mm.
+Kettle position estimates showed greater variability than those of circular cups. Its orientation estimate was generally consistent when the handle and spout were correctly identified. In the initial test, excluding three incorrect spout detections from the 22 measurements reduced the angular standard deviation from 4.12° to 2.22°.
+The lighting test further highlighted the sensitivity of orientation estimation to key point detection. Incorrect spout detections produced substantial angular errors, while kettle position estimates also showed a systematic offset in the X-axis. Overall, image clarity and reliable key point localization were the main factors affecting the subsystem's accuracy.
+Challenges, Problem-Solving and Learning
+One of the main challenges was achieving reliable object localization. Conventional OpenCV methods could not consistently distinguish the cup rims, bases and shadows, while bounding-box centers were unreliable for handled objects and did not provide orientation information. In addition, the pretrained YOLO Detection model lacked a suitable kettle class, making a custom-trained model necessary.
+After evaluating these limitations, I identified YOLO Pose as a more suitable approach. By combining object detection with key point estimation, it allowed me to define meaningful reference points for each object and estimate both position and orientation, addressing the main limitations of the previous methods.
+Reflection on Teamwork and Individual Contribution
+WP2 was one of the most independent work packages, as its progress did not rely heavily on the completion of tasks assigned to other team members. This allowed me to organize and develop most of the vision subsystem independently. Nevertheless, collaboration within the group worked well, particularly during system integration and testing, where the contributions of the different work packages came together.
+The developed vision subsystem works well as a proof of concept. However, achieving a more robust system would require a substantially larger and more diverse image dataset to improve model generalization and reduce estimation errors. This would help reduce uncertainty in object localization and allow the robots to make better use of their positioning accuracy and repeatability, ultimately enabling more precise and adaptable movements.
+Conclusions
+The WP2 vision subsystem was successfully developed as a proof of concept for detecting and verifying the cups and kettle required by the collaborative coffee-serving system. By combining workspace calibration with a custom YOLO Pose model, the subsystem was able to estimate object positions and orientations and provide structured verification results for the supervisory software.
+The evaluation showed good coordinate-mapping accuracy and generally reliable object localization under the tested conditions. However, variations in lighting, shadows and incorrect key point detections, particularly for the kettle, affected the estimation accuracy. Further improvements would require a larger and more diverse dataset to increase model robustness and reduce localization errors. Overall, this work provided a functional vision subsystem and demonstrated the importance of reliable object perception for collaborative robotic manipulation.
