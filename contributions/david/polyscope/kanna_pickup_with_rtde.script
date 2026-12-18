@@ -1,0 +1,1098 @@
+def kanna_pickup_with_rtde():
+  global _hidden_verificationVariable=0
+  tool_wrench_limit_disable()
+  set_gravity([0.0, 0.0, 9.82])
+  set_tcp(p[-0.17675339168327134,0.04025500890152697,0.17411153618639746,-1.2162592504578338,-1.1850988042305102,1.3630928838066871])
+  motion_version_set(1)
+  set_tool_communication(True, 115200, 0, 1, 1.5, 3.5)
+  set_tool_output_mode(0)
+  set_tool_digital_output_mode(0, 1)
+  set_tool_digital_output_mode(1, 1)
+  set_tool_voltage(24)
+  set_target_payload(1.110000, [0.003000, -0.012000, 0.043000], [0.001832, 0.001832, 0.001832, 0.000000, 0.000000, 0.000000])
+  set_standard_analog_input_domain(0, 1)
+  set_standard_analog_input_domain(1, 1)
+  set_tool_analog_input_domain(0, 1)
+  set_tool_analog_input_domain(1, 1)
+  set_analog_outputdomain(0, 0)
+  set_analog_outputdomain(1, 0)
+  set_input_actions_to_default()
+  set_safety_mode_transition_hardness(1)
+  global CoffeeRobot=p[-0.6773223051260872,0.17381865148149322,-0.10608534057790434,-0.01050398201505785,0.010728348243745058,-1.588772093817676]
+  global Line_1=p[0.0,0.0,0.0,0.0,0.0,0.0]
+  global Line_2=p[0.0,0.0,0.0,0.0,0.0,0.0]
+  global Line_3=p[0.0,0.0,0.0,0.0,0.0,0.0]
+  global Line_4=p[0.0,0.0,0.0,0.0,0.0,0.0]
+  global Plane_1=p[0.0,0.0,0.0,0.0,0.0,0.0]
+  global Plane_2=p[0.0,0.0,0.0,0.0,0.0,0.0]
+  global Plane_3=p[0.0,0.0,0.0,0.0,0.0,0.0]
+  global Point_1=p[-0.1925417145095944,-0.3405131167880325,0.6611618303044516,2.217929091124163,2.224917210346682,4.680481209161937E-5]
+  global Point_2=p[-0.19256260941308628,-0.9319580589575426,0.6611703379733207,-2.2179231073725525,-2.2249183693750965,3.400628879873842E-5]
+  global Point_5=p[0.0,0.0,0.0,0.0,0.0,0.0]
+  # begin: URCap Installation Node
+  #   Source: External Control, 1.0.5, FZI Research Center for Information Technology
+  #   Type: External Control
+  # end: URCap Installation Node
+  # begin: URCap Installation Node
+  #   Source: Robotiq_Grippers, 3.48.0.160259, Robotiq Inc.
+  #   Type: Vacuum
+  #################################################
+  # Vacuum Grip Check
+  #################################################
+  
+  vacuumGripCheckThread1 = 0
+  vacuumGripCheckThread2 = 0
+  vacuumGripCheckThread3 = 0
+  vacuumGripCheckThread4 = 0
+  vacuumGripCheckThread1Running = False
+  vacuumGripCheckThread2Running = False
+  vacuumGripCheckThread3Running = False
+  vacuumGripCheckThread4Running = False
+  vacuumGripCheckslave_id = 1
+  vacuumGripCheckThreadStarted = False
+  
+  thread vacuumGripCheck():
+    slave_id = vacuumGripCheckslave_id
+    vacuumGripCheckThreadStarted = True
+  
+    while (True):
+      objectDetectedDebounceCtr = 0
+  
+      while (objectDetectedDebounceCtr < 3):
+        if(rq_is_vacuum_obj_detected_by_slave_id(slave_id=9)):
+          objectDetectedDebounceCtr = objectDetectedDebounceCtr + 1
+        else:
+          objectDetectedDebounceCtr = 0
+        end
+        sleep(0.1)
+      end
+  
+      objectNotDetectedDebounceCtr = 0
+  
+      while objectNotDetectedDebounceCtr < 3:
+        if (not rq_is_vacuum_obj_detected_by_slave_id(slave_id=9)):
+          objectNotDetectedDebounceCtr = objectNotDetectedDebounceCtr + 1
+        else:
+          objectNotDetectedDebounceCtr = 0
+        end
+        sleep(0.1)
+      end
+  
+      socket_open("127.0.0.1",29999,"dashboardServerSocket")
+      socket_send_line("pause","dashboardServerSocket")
+      socket_send_string("popup Vacuum grip check has detected an object drop.", "dashboardServerSocket")
+      socket_send_byte(10, "dashboardServerSocket")
+      socket_close("dashboardServerSocket")
+  
+      sleep(0.008)
+    end
+  end
+  
+  def startVacuumGripCheckThread(slave_id=9):
+    vacuumGripCheckslave_id = slave_id
+    threadHandle = run vacuumGripCheck()
+    waitForVacuumGripCheckThreadStarted()
+    return threadHandle
+  end
+  
+  def stopVacuumGripCheckThread(threadHandle):
+    kill threadHandle
+  end
+  
+  def waitForVacuumGripCheckThreadStarted():
+    while (not(vacuumGripCheckThreadStarted)):
+      sleep(0.008)
+    end
+    vacuumGripCheckThreadStarted = False
+  end
+  #################################################
+  # End - Vacuum Grip Check
+  #################################################
+  
+  #################################################
+  # Stops the pump on a distance travelled
+  #################################################
+  global stopPumpDistance = 100
+  global stopPumpslave_id = 0
+  global stopPumpThreadStarted = [False, False, False, False]
+  global stopPumpThreadHandles = [0, 0, 0, 0]
+  
+  thread stopPumpOnDistanceTravelled():
+    distance = stopPumpDistance
+    slave_id = stopPumpslave_id
+    stopPumpThreadStarted[rq_slave_id_to_index(slave_id)] = True
+  
+    measuredDistance = waitForDistanceTravelled(distance)
+  
+    rq_stop(slave_id_to_gripper_socket(slave_id))
+  
+    stopPumpThreadStarted[rq_slave_id_to_index(slave_id)] = False
+  end
+  
+  def waitForDistanceTravelled(distance):
+    startingPose = get_actual_tcp_pose()
+    measuredDistance = 0
+    while (measuredDistance < distance):
+      sleep(0.1)
+      measuredDistance = point_dist(get_actual_tcp_pose(), startingPose)
+    end
+  
+    return measuredDistance
+  end
+  
+  def startStopPumpOnDistanceTravelledThread(distance, slave_id=9):
+    if (stopPumpThreadStarted[rq_slave_id_to_index(slave_id)]):
+      return 0
+    end
+  
+    global stopPumpDistance = distance
+    global stopPumpslave_id = slave_id
+    stopPumpThreadHandles[rq_slave_id_to_index(slave_id)] = run stopPumpOnDistanceTravelled()
+    waitForStopPumpOnDistanceTravelledThreadStarted(slave_id)
+    return stopPumpThreadHandles[rq_slave_id_to_index(slave_id)]
+  end
+  
+  def waitForStopPumpOnDistanceTravelledThreadStarted(slave_id=9):
+    while (not(stopPumpThreadStarted[rq_slave_id_to_index(slave_id)])):
+      sleep(0.008)
+    end
+  end
+  
+  def stopStopPumpOnDistanceTravelledThread(slave_id=9):
+    handle = stopPumpThreadHandles[rq_slave_id_to_index(slave_id)]
+    threadIsRunning = stopPumpThreadStarted[rq_slave_id_to_index(slave_id)]
+    if (threadIsRunning):
+      kill handle
+      stopPumpThreadHandles[rq_slave_id_to_index(slave_id)] = 0
+    end
+  end
+  #################################################
+  # End - Stops the pump on a distance travelled
+  #################################################
+  
+  #################################################
+  # Vacuum general functions
+  #################################################
+  def rq_wait_for_vacuum_object_detected(slave_id=9):
+      while (not rq_is_vacuum_obj_detected_by_slave_id(slave_id)):
+          if (rq_is_vacuum_timeout(slave_id)):
+              return False
+          end
+          sleep(0.008)
+      end
+      return True
+  end
+  
+  def rq_wait_for_vacuum_object_secured(slave_id=9):
+      while (not rq_is_vacuum_obj_secured(slave_id)):
+          if (rq_is_vacuum_timeout(slave_id)):
+              return False
+          end
+          sleep(0.008)
+      end
+      return True
+  end
+  
+  def rq_wait_for_vacuum_object_suction_complete(slave_id=9):
+      remaining_retries = 50
+  
+       # Wait for suction started
+      while (not rq_is_vacuum_obj_in_suction(slave_id) and
+             not rq_is_vacuum_obj_detected_by_slave_id(slave_id) and
+             remaining_retries > 0):
+          sleep(0.01)
+          remaining_retries = remaining_retries - 1
+      end
+  
+      # Wait for suction completed
+      while (rq_is_vacuum_obj_in_suction(slave_id)):
+          if (rq_is_vacuum_timeout(slave_id)):
+              return False
+          end
+          sleep(0.01)
+      end
+  
+      return True
+  end
+  
+  def rq_wait_for_vacuum_object_not_detected(slave_id=9):
+      while (rq_is_vacuum_obj_detected_by_slave_id(slave_id)):
+          sleep(0.01)
+      end
+  end
+  
+  def rq_is_vacuum_obj_detected_by_slave_id(slave_id=9):
+      gOBJ = driver_gripper_client.getObjectDetectionFlag(slave_id)
+      return is_vacuum_OBJ_object_detected(gOBJ)
+  end
+  
+  def rq_is_vacuum_obj_detected(gripper_socket="1"):
+      slave_id = gripper_socket_to_slave_id(gripper_socket)
+      return rq_is_vacuum_obj_detected_by_slave_id(slave_id)
+  end
+  
+  def rq_is_vacuum_obj_secured(slave_id=9):
+      gOBJ = driver_gripper_client.getObjectDetectionFlag(slave_id)
+      return is_vacuum_OBJ_object_secured(gOBJ)
+  end
+  
+  def rq_is_vacuum_obj_in_suction(slave_id=9):
+      gOBJ = driver_gripper_client.getObjectDetectionFlag(slave_id)
+      return is_vacuum_OBJ_object_in_motion(gOBJ)
+  end
+  
+  def rq_is_vacuum_timeout(slave_id=9):
+      gFLT = driver_gripper_client.getFault(slave_id)
+      return gFLT == 6
+  end
+  
+  def is_vacuum_OBJ_object_in_motion(gOBJ):
+      return gOBJ == 0
+  end
+  
+  def is_vacuum_OBJ_object_detected(gOBJ):
+      return gOBJ == 1 or gOBJ == 2
+  end
+  
+  def is_vacuum_OBJ_object_secured(gOBJ):
+      return gOBJ == 2
+  end
+  
+  def rq_set_vacuum_and_wait(pressure, timeout, minimum, advanced_mode, slave_id=9):
+      driver_gripper_client.configureVacuum(slave_id, advanced_mode, pressure, minimum, timeout)
+  end
+  
+  def is_continuous_grip(maximum_vacuum):
+    return maximum_vacuum == 0
+  end
+  
+  def rq_vacuum_release(advanced_mode=False, shutoff_distance_cm=5, wait_for_object_released=True, gripper_socket="1"):
+    rq_wait_for_gripper_reconnection()
+    local slave_id = gripper_socket_to_slave_id(gripper_socket)
+    local shutoff_distance = scale(shutoff_distance_cm, [0, 99], [0.00, 0.99])
+    local pressure = 255
+    local minimum = 0
+    local timeout = 255
+    rq_vacuum_release_raw(advanced_mode, pressure, minimum, timeout, shutoff_distance, wait_for_object_released, slave_id)
+  end
+  
+  def rq_vacuum_release_raw(advanced_mode, pressure, minimum, timeout, shutoff_distance, wait_for_object_released, slave_id):
+    rq_reset_fault_and_activate(slave_id)
+  
+    if advanced_mode:
+      rq_set_vacuum_and_wait(pressure, timeout, minimum, 1, slave_id)
+    else:
+      rq_set_vacuum_and_wait(pressure, timeout, minimum, 0, slave_id)
+    end
+  
+    # The following patch is for Robotiq's Camera issue when communication is lost, but not the activation
+    # the communication driver reset the GTO bit
+    driver_gripper_client.goto(slave_id, 1)
+  
+    if wait_for_object_released:
+      while (rq_is_vacuum_obj_detected_by_slave_id(slave_id)):
+  
+        if advanced_mode:
+          rq_set_vacuum_and_wait(pressure, timeout, minimum, 1, slave_id)
+        else:
+          rq_set_vacuum_and_wait(pressure, timeout, minimum, 0, slave_id)
+        end
+  
+        # The following patch is for Robotiq's Camera issue when communication is lost, but not the activation
+        # the communication driver reset the GTO bit
+        driver_gripper_client.goto(slave_id, 1)
+        sleep(0.01)
+      end
+    end
+  
+    if advanced_mode:
+      startStopPumpOnDistanceTravelledThread(shutoff_distance, slave_id)
+    end
+  end
+  
+  def rq_vacuum_grip(advanced_mode=False, maximum_vacuum=60, minimum_vacuum=40, timeout_ms=3000, wait_for_object_detected=True, gripper_socket="1"):
+    rq_wait_for_gripper_reconnection()
+    local slave_id = gripper_socket_to_slave_id(gripper_socket)
+    local pressure = floor(scale(maximum_vacuum, [0, 100], [100, 0]))
+    local minimum = floor(scale(minimum_vacuum, [0, 100], [100, 0]))
+    local timeout = floor(scale(timeout_ms, [0, 25500], [0, 255]))
+    rq_vacuum_grip_raw(advanced_mode, pressure, minimum, timeout, slave_id)
+    if wait_for_object_detected:
+          suction_completed = rq_wait_for_vacuum_object_suction_complete(slave_id)
+          if(not suction_completed):
+            driver_gripper_client.goto(slave_id, 0)
+          end
+    end
+  end
+  
+  def rq_vacuum_grip_raw(advanced_mode, pressure, minimum, timeout, slave_id):
+    stopStopPumpOnDistanceTravelledThread(slave_id)
+    rq_reset_fault_and_activate(slave_id)
+  
+    if advanced_mode:
+      rq_set_vacuum_and_wait(pressure, timeout, minimum, 1, slave_id)
+    else:
+      rq_set_vacuum_and_wait(pressure, timeout, minimum, 0, slave_id)
+    end
+  
+    driver_gripper_client.goto(slave_id, 1)
+  end
+  
+  def is_FLT_no_fault(gFLT):
+      return gFLT == 0
+  end
+  
+  def is_FLT_vacuum_timeout(gFLT):
+    return gFLT == 6
+  end
+  
+  def is_FLT_faulted(gFLT):
+      return gFLT >= 8
+  end
+  
+  def rq_reset_fault_and_activate(slave_id):
+      gFLT = driver_gripper_client.getFault(slave_id)
+  
+      if(not is_FLT_no_fault(gFLT)):
+          if(is_FLT_vacuum_timeout(gFLT)):
+              driver_gripper_client.goto(slave_id, 0)
+          elif(is_FLT_faulted(gFLT)):
+              driver_gripper_client.goto(slave_id, 0)
+              driver_gripper_client.activate([slave_id], True)
+          end
+      elif(not rq_is_gripper_activated(slave_id)):
+          driver_gripper_client.goto(slave_id, 0)
+          driver_gripper_client.activate([slave_id], False)
+      end
+  end
+  #################################################
+  # End - Vacuum general functions
+  #################################################
+    def scale(value, rawRange, scaledRange):
+        def computeSlope(inputRange, outputRange):
+            outputRangeDelta = outputRange[1] - outputRange[0]
+            inputRangeDelta = inputRange[1] - inputRange[0]
+
+            if (inputRangeDelta == 0):
+                return 0
+            else:
+                return outputRangeDelta / inputRangeDelta
+            end
+        end
+
+        def computeIntercept(slope, inputRange, outputRange):
+            return outputRange[0] - (slope * inputRange[0])
+        end
+
+        def clipScaledValue(outputScaledValue, outputRange):
+            if (outputRange[0] < outputRange[1]):
+                return clipWhenLowerLimitIsLessThanHigher(outputScaledValue, outputRange)
+            else:
+                return clipWhenLowerLimitIsGreaterThanHigherLimit(outputScaledValue, outputRange)
+            end
+        end
+
+        def clipWhenLowerLimitIsGreaterThanHigherLimit(outputScaledValue, outputRange):
+            if (outputScaledValue < outputRange[1]):
+                return outputRange[1]
+            elif (outputScaledValue > outputRange[0]):
+                return outputRange[0]
+            else:
+                return outputScaledValue
+            end
+        end
+
+        def clipWhenLowerLimitIsLessThanHigher(outputScaledValue, outputRange):
+            if (outputScaledValue < outputRange[0]):
+                return outputRange[0]
+            elif (outputScaledValue > outputRange[1]):
+                return outputRange[1]
+            else:
+                return outputScaledValue
+            end
+        end
+
+        slope = computeSlope(rawRange, scaledRange)
+        intercept = computeIntercept(slope, rawRange, scaledRange)
+        scaledValue = slope * value + intercept
+        return clipScaledValue(scaledValue, scaledRange)
+    end
+
+    def limit(value, range):
+        return scale(value, range, range)
+    end
+
+  vacuumGripCheckWarningTitle = "Vacuum grip check"
+  vacuumGripCheckWarningMessage = "Vacuum gripper object lost"
+  vacuumGripTimeoutTitle = "Vacuum gripper fault"
+  vacuumGripTimeoutMessage = "Grip has timed out"
+  # end: URCap Installation Node
+  # begin: URCap Installation Node
+  #   Source: Robotiq_Grippers, 3.48.0.160259, Robotiq Inc.
+  #   Type: Gripper
+  RQ_UNIT_PERCENT = 0
+  RQ_UNIT_MM = 1
+  RQ_UNIT_INCH = 2
+  
+  global gripper_reconnecting = False
+  rq_current_limit_enabled = False
+  gripper_closed_norm = [100, 100, 100, 100]
+  gripper_open_norm = [0, 0, 0, 0]
+  gripper_closed_mm = [0, 0, 0, 0]
+  gripper_open_mm = [50, 50, 50, 50]
+  
+  driver_gripper_client = rpc_factory("xmlrpc","http://127.0.0.1:63353")
+  
+  def rq_set_force_norm(force_norm, gripper_socket="1"):
+      rq_wait_for_gripper_reconnection()
+      slave_id = gripper_socket_to_slave_id(gripper_socket)
+      rq_set_force_norm_multi_grippers(force_norm, [slave_id])
+  end
+  
+  def rq_set_force_norm_multi_grippers(force_norm, slave_ids=[9]):
+      driver_gripper_client.setForce(slave_ids, force_norm)
+  end
+  
+  def rq_set_speed_norm(speed_norm, gripper_socket="1"):
+      rq_wait_for_gripper_reconnection()
+      slave_id = gripper_socket_to_slave_id(gripper_socket)
+      rq_set_speed_norm_multi_grippers(speed_norm, [slave_id])
+  end
+  
+  def rq_set_speed_norm_multi_grippers(speed_norm, slave_ids=[9]):
+      driver_gripper_client.setSpeed(slave_ids, speed_norm)
+  end
+  
+  def rq_open_and_wait(gripper_socket="1"):
+      rq_wait_for_gripper_reconnection()
+      slave_id = gripper_socket_to_slave_id(gripper_socket)
+      driver_gripper_client.openGripper(slave_id)
+      rq_wait_for_motion_complete([slave_id])
+  end
+  
+  def rq_close_and_wait(gripper_socket="1"):
+      rq_wait_for_gripper_reconnection()
+      slave_id = gripper_socket_to_slave_id(gripper_socket)
+      driver_gripper_client.closeGripper(slave_id)
+      rq_wait_for_motion_complete([slave_id])
+  end
+  
+  def rq_move_norm_multi_grippers(position, slave_ids=[9]):
+     # rq_wait_for_gripper_reconnection fucntion is not called here because it is already done in the gripper contribution
+     # script and this function is not defined for public usage.
+     all_gripper_limits = get_all_gripper_limits(slave_ids)
+     driver_gripper_client.move(slave_ids, position, RQ_UNIT_PERCENT, all_gripper_limits)
+  end
+  
+  def rq_move_and_wait_norm_multi_grippers(position, slave_ids=[9]):
+       all_gripper_limits = get_all_gripper_limits(slave_ids)
+       driver_gripper_client.move(slave_ids, position, RQ_UNIT_PERCENT, all_gripper_limits)
+       rq_wait_for_motion_complete(slave_ids)
+  end
+  
+  def rq_move_and_wait(position, unit, gripper_socket="1"):
+     rq_wait_for_gripper_reconnection()
+     slave_id = gripper_socket_to_slave_id(to_str(gripper_socket))
+     all_gripper_limits = get_all_gripper_limits([slave_id])
+     driver_gripper_client.move([slave_id], position, unit, all_gripper_limits)
+     rq_wait_for_motion_complete([slave_id])
+  end
+  
+  def rq_move_and_wait_norm(position, gripper_socket="1"):
+      rq_move_and_wait(position, RQ_UNIT_PERCENT, gripper_socket)
+  end
+  
+  def rq_move_and_wait_mm(position, gripper_socket="1"):
+      rq_move_and_wait(position, RQ_UNIT_MM, gripper_socket)
+  end
+  
+  def rq_move_and_wait_inches(position, gripper_socket="1"):
+     rq_move_and_wait(position, RQ_UNIT_INCH, gripper_socket)
+  end
+  
+  def rq_is_object_detected(gripper_socket="1"):
+     slave_id = gripper_socket_to_slave_id(gripper_socket)
+     return driver_gripper_client.isObjectDetected(slave_id)
+  end
+  
+  def rq_current_pos_norm(gripper_socket="1"):
+      slave_id = gripper_socket_to_slave_id(gripper_socket)
+      gripper_limits = get_gripper_limits(gripper_socket)
+      return driver_gripper_client.getCurrentPosition(slave_id,
+                                    RQ_UNIT_PERCENT,
+                                    gripper_limits[0],
+                                    gripper_limits[1],
+                                    gripper_limits[2],
+                                    gripper_limits[3])
+  end
+  
+  def rq_current_pos_mm(gripper_socket=1):
+      slave_id = gripper_socket_to_slave_id(to_str(gripper_socket))
+      gripper_limits = get_gripper_limits(to_str(gripper_socket))
+      return driver_gripper_client.getCurrentPosition(slave_id,
+                                    RQ_UNIT_MM,
+                                    gripper_limits[0],
+                                    gripper_limits[1],
+                                    gripper_limits[2],
+                                    gripper_limits[3])
+  end
+  
+  def rq_current_pos_inches(gripper_socket=1):
+      slave_id = gripper_socket_to_slave_id(to_str(gripper_socket))
+      gripper_limits = get_gripper_limits(to_str(gripper_socket))
+      return driver_gripper_client.getCurrentPosition(slave_id,
+                                    RQ_UNIT_INCH,
+                                    gripper_limits[0],
+                                    gripper_limits[1],
+                                    gripper_limits[2],
+                                    gripper_limits[3])
+  end
+  
+  def rq_reset(gripper_socket="1"):
+      slave_id = gripper_socket_to_slave_id(gripper_socket)
+      driver_gripper_client.deactivate([slave_id])
+  end
+  
+  def rq_set_gripper_max_cur(current_mA, gripper_socket="1"):
+      rq_wait_for_gripper_reconnection()
+      slave_id = gripper_socket_to_slave_id(gripper_socket)
+      driver_gripper_client.setMaximumCurrent(current_mA, slave_id)
+  end
+  
+  def rq_get_gripper_max_cur(gripper_socket="1"):
+      slave_id = gripper_socket_to_slave_id(gripper_socket)
+      return driver_gripper_client.getMaximumCurrent(slave_id)
+  end
+  
+  def rq_set_max_current_for_all_grippers():
+      rq_wait_for_gripper_reconnection()
+      driver_gripper_client.setMaximumCurrentOnAllGrippers(rq_current_limit_enabled)
+  end
+  
+  def rq_is_gripper_activated(slave_id=9):
+      return driver_gripper_client.isGripperActivated(slave_id)
+  end
+  
+  def rq_is_gripper_connected(slave_id=9):
+      return driver_gripper_client.isGripperConnected(slave_id)
+  end
+  
+  def rq_get_fault(slave_id=9):
+      return driver_gripper_client.getFault(slave_id)
+  end
+  
+  def rq_activate_and_wait(gripper_socket="1"):
+      slave_id = gripper_socket_to_slave_id(gripper_socket)
+      if (not rq_is_gripper_activated(slave_id)):
+        driver_gripper_client.activate([slave_id], False)
+      end
+  end
+  
+  def rq_activate_all_grippers(reset=False):
+      empty_array_used_to_act_on_all_grippers = []
+      if (reset):
+        driver_gripper_client.activate(empty_array_used_to_act_on_all_grippers, True)
+      else:
+        driver_gripper_client.activateIfRequired(empty_array_used_to_act_on_all_grippers)
+      end
+  end
+  
+  def get_closed_norm(gripper_socket):
+      return gripper_closed_norm[rq_gripper_socket_to_index(gripper_socket)]
+  end
+  
+  def get_open_norm(gripper_socket):
+      return gripper_open_norm[rq_gripper_socket_to_index(gripper_socket)]
+  end
+  
+  def get_open_mm(gripper_socket):
+      return gripper_open_mm[rq_gripper_socket_to_index(gripper_socket)]
+  end
+  
+  def get_closed_mm(gripper_socket):
+      return gripper_closed_mm[rq_gripper_socket_to_index(gripper_socket)]
+  end
+  
+  def set_closed_norm(closed_norm, gripper_socket):
+      gripper_closed_norm[rq_gripper_socket_to_index(gripper_socket)] = closed_norm
+  end
+  
+  def set_open_norm(open_norm, gripper_socket):
+      gripper_open_norm[rq_gripper_socket_to_index(gripper_socket)] = open_norm
+  end
+  
+  def set_closed_mm(closed_mm, gripper_socket):
+      gripper_closed_mm[rq_gripper_socket_to_index(gripper_socket)] = closed_mm
+  end
+  
+  def set_open_mm(opened_mm, gripper_socket):
+      gripper_open_mm[rq_gripper_socket_to_index(gripper_socket)] = opened_mm
+  end
+  
+  def slave_id_to_gripper_socket(slave_id):
+      if slave_id == 9:
+          return "1"
+      else:
+          return to_str(slave_id)
+      end
+  end
+  
+  def gripper_socket_to_slave_id(gripper_socket):
+      if gripper_socket == "1":
+          return 9
+      else:
+          return to_num(gripper_socket)
+      end
+  end
+  
+  def rq_slave_id_to_index(slave_id):
+      if slave_id == 9:
+          return 0
+      else:
+          return slave_id - 1
+      end
+  end
+  
+  def rq_gripper_socket_to_index(gripper_socket):
+      return to_num(gripper_socket) - 1
+  end
+  
+  def get_all_gripper_limits(slave_ids):
+     all_gripper_limits = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+     nb_slave_ids = get_list_length(slave_ids)
+     slave_id_index = 0
+     index = 0
+     sub_index = 0
+     while (index < nb_slave_ids):
+         slave_id_index = 0
+         items_per_limit = 4
+         gripper_socket = slave_id_to_gripper_socket(slave_ids[index])
+         gripper_limits = get_gripper_limits(gripper_socket)
+         while (sub_index < items_per_limit):
+            all_gripper_limits[index] = gripper_limits[sub_index]
+            sub_index = sub_index + 1
+            index = index + 1
+         end
+         index = index + 1
+     end
+  
+     return all_gripper_limits
+  end
+  
+  def get_gripper_limits(gripper_socket):
+      return [get_closed_norm(gripper_socket),
+              get_open_norm(gripper_socket),
+              get_closed_mm(gripper_socket),
+              get_open_mm(gripper_socket)]
+  end
+  
+  def rq_wait_for_motion_complete(slave_ids):
+      nb_slave_ids = get_list_length(slave_ids)
+      index = 0
+      while (index < nb_slave_ids):
+        rq_wait(slave_ids[index])
+        index = index + 1
+      end
+  end
+  
+  def rq_stop(gripper_socket="1"):
+      slave_id = gripper_socket_to_slave_id(gripper_socket)
+      driver_gripper_client.goto(slave_id, 0)
+  end
+  
+  def rq_wait(slave_id):
+      # Wait for the gripper motion to complete
+      while (not rq_is_motion_complete(slave_id)):
+          # The following patch is for Robotiq's Camera issue when communication is lost, but not the activation
+          # the communication driver reset the GTO bit
+          driver_gripper_client.goto(slave_id, 1)
+          sleep(0.1)
+      end
+  end
+  
+  def rq_is_motion_complete(slave_id):
+      detection_flag = driver_gripper_client.getObjectDetectionFlag(slave_id)
+      return detection_flag > 0 and detection_flag < 4
+  end
+  
+  def write_error_popup(slave_id, message_part_1, message_part_2, title):
+      popup_message_part_1 = str_cat(message_part_1, rq_slave_id_to_gripper_id(slave_id))
+      popup_message_part_2 = str_cat(popup_message_part_1, " ")
+      popup_message = str_cat(popup_message_part_2, message_part_2)
+      return popup(popup_message, title, False, True, True)
+  end
+  
+  def rq_slave_id_to_gripper_id(slave_id):
+      if slave_id == 9:
+          return 1
+      else:
+          return slave_id
+      end
+  end
+  
+  def rq_disconnect_grippers():
+      driver_gripper_client.pauseAndDisconnect()
+  end
+  
+  def rq_reconnect_grippers(blocking=False, slave_ids=[], halt_on_error=True):
+      if blocking:
+          gripper_reconnecting = True
+          local reconnection_success = driver_gripper_client.reconnectAndResume(slave_ids)
+          gripper_reconnecting = False
+  
+          if (not reconnection_success and halt_on_error):
+            popup("Could not reconnect to grippers", error=True)
+            halt
+          else:
+            return reconnection_success
+          end
+      else:
+          thread recon_thread():
+              rq_reconnect_grippers(True)
+              return False
+          end
+          thrd = run recon_thread()
+      end
+  end
+  
+  def rq_wait_for_gripper_reconnection(timeout_s = 30.0):
+      while (gripper_reconnecting == True):
+          if (timeout_s <= 0):
+            popup("Gripper has not reconnected before the expected time")
+            halt
+          else:
+            sync()
+            timeout_s = timeout_s - get_steptime()
+          end
+      end
+  end
+  
+  def rq_gripper_allow_tool_com(allow_tool_comm):
+      driver_gripper_client.allowToolComm(allow_tool_comm)
+  end
+  set_closed_norm(100.0, "1")
+  set_open_norm(0.0, "1")
+  set_closed_mm(0.0, "1")
+  set_open_mm(50.0, "1")
+  set_closed_norm(100.0, "2")
+  set_open_norm(0.0, "2")
+  set_closed_mm(0.0, "2")
+  set_open_mm(50.0, "2")
+  set_closed_norm(100.0, "3")
+  set_open_norm(0.0, "3")
+  set_closed_mm(0.0, "3")
+  set_open_mm(50.0, "3")
+  set_closed_norm(100.0, "4")
+  set_open_norm(0.0, "4")
+  set_closed_mm(0.0, "4")
+  set_open_mm(50.0, "4")
+  rq_current_limit_enabled = False
+  # end: URCap Installation Node
+  step_count_79a0fd0f_49ad_4d22_9cee_1bc6e348569e = 0.0
+  thread Step_Counter_Thread_9d905015_a5ac_4a56_8ca2_c0d540d02f07():
+    while (True):
+      step_count_79a0fd0f_49ad_4d22_9cee_1bc6e348569e = step_count_79a0fd0f_49ad_4d22_9cee_1bc6e348569e + 1.0
+      sync()
+    end
+  end
+  run Step_Counter_Thread_9d905015_a5ac_4a56_8ca2_c0d540d02f07()
+  global Home_Kanna_p=p[-.174150000041, -.691399999940, .502849999964, -.000000000322, 3.141592653590, .000000000322]
+  global Home_Kanna_q=[-1.5707963267948966, -1.5707963267948966, -1.5707963267948966, -1.5707963267948966, 1.5707963267948966, 0.0]
+  global safe_pick_pose_p=p[-.712355600672, -.378350117524, .117313297003, 1.145967895925, -1.243991726789, -1.229690872251]
+  global safe_pick_pose_q=[-2.085859124249305, -2.0236882354010524, -2.1849821516881356, -2.0288951269527473, -0.46718491463343526, -0.007049476021475876]
+  global pick_kanna_p=p[-.901292689020, -.358334902900, .137315601773, 1.129761211936, -1.394739938123, -1.514136770143]
+  global pick_kanna_q=[-2.2911382858354905, -2.1996012402212575, -1.7694467032399022, -2.2991276456340746, -0.40651817272729573, -0.11849159380552177]
+  global lift_Kettle_p=p[-.851797251694, -.207432889044, .271450005176, -1.415386773488, -.963150782468, -1.342600694269]
+  global lift_Kettle_q=[-2.288990791911705, -2.1256529306353222, -1.7347128873264408, -2.4077344891726615, -0.4043709219186553, -0.11857351749787082]
+  global pour_pos_p=p[-.311930826975, -.357993034823, .236658264756, -1.105323335381, -1.281633068963, -.955295580618]
+  global pour_pos_q=[-1.1792272033452278, -1.751703293182696, -2.376189482943131, -2.075191811121197, 0.20159499817773807, -0.12092608541140848]
+  global safepos_kett_re_p=p[-.851797251694, -.207432889044, .271450005176, -1.415386773488, -.963150782468, -1.342600694269]
+  global safepos_kett_re_q=[-2.288990791911705, -2.1256529306353213, -1.7347128873264417, -2.407734489172661, -0.4043709219186553, -0.1185735174978717]
+  global bring_back_kett_p=p[-.848095998238, -.195211505436, .195822942707, -1.415386773482, -.963150782522, -1.342600694301]
+  global bring_back_kett_q=[-2.2911382858354905, -2.1996012402212575, -1.7694467032399022, -2.2991276456340746, -0.40651817272729573, -0.11849159380552177]
+  global safe_pos_p=p[-.437029000351, -.289197530535, .112257935502, .988037194788, -1.487225234877, -1.478045039495]
+  global safe_pos_q=[-1.5543228867255197, -1.8837631738531568, -2.4569399256611835, -1.951210500577437, 0.4002713030264385, 0.02225727874650385]
+  global home_p=p[-.174150000041, -.691399999940, .502849999964, -.000000000322, 3.141592653590, .000000000322]
+  global home_q=[-1.5707963267948966, -1.5707963267948966, -1.5707963267948966, -1.5707963267948966, 1.5707963267948966, 0.0]
+  $ 2 "BeforeStart"
+  $ 3 "Set DO[0]=Off"
+  set_standard_digital_out(0, False)
+  $ 4 "Set DO[1]=Off"
+  set_standard_digital_out(1, False)
+  $ 5 "Set DO[2]=Off"
+  set_standard_digital_out(2, False)
+  $ 6 "Set DO[3]=Off"
+  set_standard_digital_out(3, False)
+  # begin: URCap Program Node
+  #   Source: Robotiq_Grippers, 3.48.0.160259, Robotiq Inc.
+  #   Type: Gripper Activate
+  $ 7 "Gripper Activate"
+  
+  rq_set_max_current_for_all_grippers()
+  
+  reset_and_activate = False
+  
+  rq_activate_all_grippers(False)
+  # end: URCap Program Node
+  while (True):
+    $ 8 "Robot Program"
+    $ 9 "write_output_integer_register(42, 0)"
+    write_output_integer_register(42, 0)
+    $ 10 "Wait read_input_integer_register(42) == 0"
+    while (not(read_input_integer_register(42) == 0)):
+      sync()
+    end
+    $ 11 "write_output_integer_register(42, 1)"
+    write_output_integer_register(42, 1)
+    $ 12 "Wait read_input_integer_register(42) == 1"
+    while (not(read_input_integer_register(42) == 1)):
+      sync()
+    end
+    $ 13 "write_output_integer_register(42, 0)"
+    write_output_integer_register(42, 0)
+    $ 14 "Wait read_input_integer_register(42) == 0"
+    while (not(read_input_integer_register(42) == 0)):
+      sync()
+    end
+    $ 15 "Set DO[3]=On"
+    set_standard_digital_out(3, True)
+    $ 16 "MoveJ"
+    $ 17 "Home_Kanna" "breakAfter"
+    set_tcp(p[0.0,0.0,0.174,0.0,0.0,0.0])
+    movej(get_inverse_kin(pose_trans(CoffeeRobot, pose_trans(p[.161595608450, .678849169105, .115252735523, .010503982015, -.010728348244, 1.588772093818], Home_Kanna_p)), qnear=Home_Kanna_q), a=1.3962634015954636, v=1.0471975511965976)
+    $ 18 "Set DO[2]=On"
+    set_standard_digital_out(2, True)
+    $ 19 "Wait: 3.0"
+    sleep(3.0)
+    $ 20 "Set DO[2]=Off"
+    set_standard_digital_out(2, False)
+    $ 21 "Wait DI[1]=HI"
+    while (get_standard_digital_in(1) == False):
+      sync()
+    end
+    $ 22 "MoveJ"
+    $ 23 "safe_pick_pose" "breakAfter"
+    set_tcp(p[0.0,0.0,0.174,0.0,0.0,0.0])
+    movej(get_inverse_kin(pose_trans(CoffeeRobot, pose_trans(p[.161595608450, .678849169105, .115252735523, .010503982015, -.010728348244, 1.588772093818], safe_pick_pose_p)), qnear=safe_pick_pose_q), a=1.3962634015954636, v=1.0471975511965976)
+    # begin: URCap Program Node
+    #   Source: Robotiq_Grippers, 3.48.0.160259, Robotiq Inc.
+    #   Type: Gripper
+    $ 24 "Gripper Move56% (1)"
+    gripper_slave_ids_0 = [9]
+    popupErrorGripperWord = "Gripper"
+    popupErrorNoConnection1 = "must be connected to run this program."
+    popupErrorNoConnection2 = "No connection"
+    popupErrorNotActivated1 = "is not activated. Go to Installation tab > Gripper to activate it and run the program again."
+    popupErrorNotActivated2 = "Not activated"
+    rq_gripper_speed = 100.0
+    rq_gripper_force = 100.0
+    rq_gripper_position = 56.470588235294116
+    rq_is_blocking = True
+    rq_is_robot_compliant = False
+    nb_slave_ids = get_list_length(gripper_slave_ids_0)
+    rq_wait_for_gripper_reconnection()
+    index = 0
+    while (index < nb_slave_ids):
+        rq_slave_id = gripper_slave_ids_0[index]
+        if (not rq_is_gripper_connected(rq_slave_id)):
+            write_error_popup(rq_slave_id, popupErrorGripperWord, popupErrorNoConnection1, popupErrorNoConnection2)
+        end
+        index = index + 1
+    end
+    index = 0
+    while (index < nb_slave_ids):
+        rq_slave_id = gripper_slave_ids_0[index]
+        if (not rq_is_gripper_activated(rq_slave_id)):
+            write_error_popup(rq_slave_id, popupErrorGripperWord, popupErrorNotActivated1, popupErrorNotActivated2)
+        end
+        index = index + 1
+    end
+    rq_set_speed_norm_multi_grippers(rq_gripper_speed, gripper_slave_ids_0)
+    rq_set_force_norm_multi_grippers(rq_gripper_force, gripper_slave_ids_0)
+    if (rq_is_blocking):
+        if rq_is_robot_compliant:
+            zero_ftsensor()
+            sleep(0.02)
+            # Maximum allowed deviation values for non-compliant axes are default values generated by UR in a Force node
+            force_mode(tool_pose(), [1, 1, 0, 0, 0, 0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0], 2, [0.15, 0.15, 0.1, 0.3490658503988659, 0.3490658503988659, 0.3490658503988659])
+        end
+        rq_move_and_wait_norm_multi_grippers(rq_gripper_position, gripper_slave_ids_0)
+        if rq_is_robot_compliant:
+            end_force_mode()
+        end
+    else:
+        rq_move_norm_multi_grippers(rq_gripper_position, gripper_slave_ids_0)
+    end
+    # end: URCap Program Node
+    $ 25 "MoveL"
+    $ 26 "pick_kanna" "breakAfter"
+    set_tcp(p[0.0,0.0,0.174,0.0,0.0,0.0])
+    movel(pose_trans(CoffeeRobot, pose_trans(p[.161595608450, .678849169105, .115252735523, .010503982015, -.010728348244, 1.588772093818], pick_kanna_p)), a=1.2, v=0.25)
+    # begin: URCap Program Node
+    #   Source: Robotiq_Grippers, 3.48.0.160259, Robotiq Inc.
+    #   Type: Gripper
+    $ 27 "Gripper Close (1)"
+    gripper_slave_ids_1 = [9]
+    popupErrorGripperWord = "Gripper"
+    popupErrorNoConnection1 = "must be connected to run this program."
+    popupErrorNoConnection2 = "No connection"
+    popupErrorNotActivated1 = "is not activated. Go to Installation tab > Gripper to activate it and run the program again."
+    popupErrorNotActivated2 = "Not activated"
+    rq_gripper_speed = 100.0
+    rq_gripper_force = 100.0
+    rq_gripper_position = 100.0
+    rq_is_blocking = True
+    rq_is_robot_compliant = False
+    nb_slave_ids = get_list_length(gripper_slave_ids_1)
+    rq_wait_for_gripper_reconnection()
+    index = 0
+    while (index < nb_slave_ids):
+        rq_slave_id = gripper_slave_ids_1[index]
+        if (not rq_is_gripper_connected(rq_slave_id)):
+            write_error_popup(rq_slave_id, popupErrorGripperWord, popupErrorNoConnection1, popupErrorNoConnection2)
+        end
+        index = index + 1
+    end
+    index = 0
+    while (index < nb_slave_ids):
+        rq_slave_id = gripper_slave_ids_1[index]
+        if (not rq_is_gripper_activated(rq_slave_id)):
+            write_error_popup(rq_slave_id, popupErrorGripperWord, popupErrorNotActivated1, popupErrorNotActivated2)
+        end
+        index = index + 1
+    end
+    rq_set_speed_norm_multi_grippers(rq_gripper_speed, gripper_slave_ids_1)
+    rq_set_force_norm_multi_grippers(rq_gripper_force, gripper_slave_ids_1)
+    if (rq_is_blocking):
+        if rq_is_robot_compliant:
+            zero_ftsensor()
+            sleep(0.02)
+            # Maximum allowed deviation values for non-compliant axes are default values generated by UR in a Force node
+            force_mode(tool_pose(), [1, 1, 0, 0, 0, 0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0], 2, [0.15, 0.15, 0.1, 0.3490658503988659, 0.3490658503988659, 0.3490658503988659])
+        end
+        rq_move_and_wait_norm_multi_grippers(rq_gripper_position, gripper_slave_ids_1)
+        if rq_is_robot_compliant:
+            end_force_mode()
+        end
+    else:
+        rq_move_norm_multi_grippers(rq_gripper_position, gripper_slave_ids_1)
+    end
+    # end: URCap Program Node
+    $ 28 "SetPayloadNode: {mass=2.6 kg; centerOfGravity=(0.0, 0.0, 0.0); Ixx=0.007568, Iyy=0.007568, Izz=0.007568, Ixy=0.000000, Ixz=0.000000, Iyz=0.000000, transitionTime: 0.05 s}"
+    set_target_payload(2.600000, [0.000000, 0.000000, 0.000000], [0.007568, 0.007568, 0.007568, 0.000000, 0.000000, 0.000000], 0.050000)
+    $ 29 "MoveJ"
+    $ 30 "lift_Kettle" "breakAfter"
+    set_tcp(p[-0.17675339168327134,0.04025500890152697,0.17411153618639746,-1.2162592504578338,-1.1850988042305102,1.3630928838066871])
+    movej(get_inverse_kin(pose_trans(CoffeeRobot, pose_trans(p[.161595608450, .678849169105, .115252735523, .010503982015, -.010728348244, 1.588772093818], lift_Kettle_p)), qnear=lift_Kettle_q), a=1.3962634015954636, v=1.0471975511965976)
+    $ 31 "MoveJ"
+    $ 32 "pour_pos" "breakAfter"
+    set_tcp(p[-0.17675339168327134,0.04025500890152697,0.17411153618639746,-1.2162592504578338,-1.1850988042305102,1.3630928838066871])
+    movej(get_inverse_kin(pose_trans(CoffeeRobot, pose_trans(p[.161595608450, .678849169105, .115252735523, .010503982015, -.010728348244, 1.588772093818], pour_pos_p)), qnear=pour_pos_q), a=1.3962634015954636, v=1.0471975511965976)
+    $ 33 "Set DO[0]=On"
+    set_standard_digital_out(0, True)
+    $ 34 "Wait DI[0]=HI"
+    while (get_standard_digital_in(0) == False):
+      sync()
+    end
+    $ 35 "global pouring_reference = get_actual_tcp_pose()"
+    global pouring_reference = get_actual_tcp_pose()
+    $ 36 "pouring_target≔pouring_reference"
+    global pouring_target=pouring_reference
+    $ 37 "global pouring_angle = read_input_float_register(42)"
+    global pouring_angle = read_input_float_register(42)
+    $ 38 "pouring_target = pose_trans(pouring_reference, p[0, 0, 0, 0, pouring_angle, 0])"
+    pouring_target = pose_trans(pouring_reference, p[0, 0, 0, 0, pouring_angle, 0])
+    $ 39 "movel(pouring_target, a=0.1, v=0.02, t=0)"
+    movel(pouring_target, a=0.1, v=0.02, t=0)
+    $ 40 "Wait: 10.0"
+    sleep(10.0)
+    $ 41 "Set DO[0]=Off"
+    set_standard_digital_out(0, False)
+    $ 42 "pouring_target≔pouring_reference"
+    global pouring_target=pouring_reference
+    $ 43 "movel(pouring_target, a=0.1, v=0.02, t=0)"
+    movel(pouring_target, a=0.1, v=0.02, t=0)
+    $ 44 "Set DO[1]=On"
+    set_standard_digital_out(1, True)
+    $ 45 "Wait DI[1]=HI"
+    while (get_standard_digital_in(1) == False):
+      sync()
+    end
+    $ 46 "MoveJ"
+    $ 47 "safepos_kett_re" "breakAfter"
+    set_tcp(p[-0.17675339168327134,0.04025500890152697,0.17411153618639746,-1.2162592504578338,-1.1850988042305102,1.3630928838066871])
+    movej(get_inverse_kin(pose_trans(CoffeeRobot, pose_trans(p[.161595608450, .678849169105, .115252735523, .010503982015, -.010728348244, 1.588772093818], safepos_kett_re_p)), qnear=safepos_kett_re_q), a=1.3962634015954636, v=1.0471975511965976)
+    $ 48 "MoveJ"
+    $ 49 "bring_back_kett" "breakAfter"
+    set_tcp(p[-0.17675339168327134,0.04025500890152697,0.17411153618639746,-1.2162592504578338,-1.1850988042305102,1.3630928838066871])
+    movej(get_inverse_kin(pose_trans(CoffeeRobot, pose_trans(p[.161595608450, .678849169105, .115252735523, .010503982015, -.010728348244, 1.588772093818], bring_back_kett_p)), qnear=bring_back_kett_q), a=1.3962634015954636, v=1.0471975511965976)
+    # begin: URCap Program Node
+    #   Source: Robotiq_Grippers, 3.48.0.160259, Robotiq Inc.
+    #   Type: Gripper
+    $ 50 "Gripper Move49% (1)"
+    gripper_slave_ids_2 = [9]
+    popupErrorGripperWord = "Gripper"
+    popupErrorNoConnection1 = "must be connected to run this program."
+    popupErrorNoConnection2 = "No connection"
+    popupErrorNotActivated1 = "is not activated. Go to Installation tab > Gripper to activate it and run the program again."
+    popupErrorNotActivated2 = "Not activated"
+    rq_gripper_speed = 100.0
+    rq_gripper_force = 100.0
+    rq_gripper_position = 48.627450980392155
+    rq_is_blocking = True
+    rq_is_robot_compliant = False
+    nb_slave_ids = get_list_length(gripper_slave_ids_2)
+    rq_wait_for_gripper_reconnection()
+    index = 0
+    while (index < nb_slave_ids):
+        rq_slave_id = gripper_slave_ids_2[index]
+        if (not rq_is_gripper_connected(rq_slave_id)):
+            write_error_popup(rq_slave_id, popupErrorGripperWord, popupErrorNoConnection1, popupErrorNoConnection2)
+        end
+        index = index + 1
+    end
+    index = 0
+    while (index < nb_slave_ids):
+        rq_slave_id = gripper_slave_ids_2[index]
+        if (not rq_is_gripper_activated(rq_slave_id)):
+            write_error_popup(rq_slave_id, popupErrorGripperWord, popupErrorNotActivated1, popupErrorNotActivated2)
+        end
+        index = index + 1
+    end
+    rq_set_speed_norm_multi_grippers(rq_gripper_speed, gripper_slave_ids_2)
+    rq_set_force_norm_multi_grippers(rq_gripper_force, gripper_slave_ids_2)
+    if (rq_is_blocking):
+        if rq_is_robot_compliant:
+            zero_ftsensor()
+            sleep(0.02)
+            # Maximum allowed deviation values for non-compliant axes are default values generated by UR in a Force node
+            force_mode(tool_pose(), [1, 1, 0, 0, 0, 0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0], 2, [0.15, 0.15, 0.1, 0.3490658503988659, 0.3490658503988659, 0.3490658503988659])
+        end
+        rq_move_and_wait_norm_multi_grippers(rq_gripper_position, gripper_slave_ids_2)
+        if rq_is_robot_compliant:
+            end_force_mode()
+        end
+    else:
+        rq_move_norm_multi_grippers(rq_gripper_position, gripper_slave_ids_2)
+    end
+    # end: URCap Program Node
+    $ 51 "SetPayloadNode: {mass=1.1 kg; centerOfGravity=(0.0, 0.0, 0.0); Ixx=0.001804, Iyy=0.001804, Izz=0.001804, Ixy=0.000000, Ixz=0.000000, Iyz=0.000000, transitionTime: 0.05 s}"
+    set_target_payload(1.100000, [0.000000, 0.000000, 0.000000], [0.001804, 0.001804, 0.001804, 0.000000, 0.000000, 0.000000], 0.050000)
+    $ 52 "MoveJ"
+    $ 53 "safe_pos" "breakAfter"
+    set_tcp(p[0.0,0.0,0.174,0.0,0.0,0.0])
+    movej(get_inverse_kin(pose_trans(CoffeeRobot, pose_trans(p[.161595608450, .678849169105, .115252735523, .010503982015, -.010728348244, 1.588772093818], safe_pos_p)), qnear=safe_pos_q), a=1.3962634015954636, v=1.0471975511965976)
+    $ 54 "Set DO[1]=Off"
+    set_standard_digital_out(1, False)
+    $ 55 "Set DO[2]=On"
+    set_standard_digital_out(2, True)
+    $ 56 "MoveJ"
+    $ 57 "home" "breakAfter"
+    set_tcp(p[0.0,0.0,0.174,0.0,0.0,0.0])
+    movej(get_inverse_kin(pose_trans(CoffeeRobot, pose_trans(p[.161595608450, .678849169105, .115252735523, .010503982015, -.010728348244, 1.588772093818], home_p)), qnear=home_q), a=1.3962634015954636, v=1.0471975511965976)
+    $ 58 "write_output_integer_register(42, 2)"
+    write_output_integer_register(42, 2)
+    $ 59 "Halt"
+    halt
+  end
+end

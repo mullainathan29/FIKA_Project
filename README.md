@@ -62,3 +62,4 @@ ROS_DOMAIN_ID=99 python3 -m pytest tests/test_offline_system_audit.py tests/test
 | `polyscope_backup_bridge/` | Zero-ROS2 PolyScope RTDE + Scale + Backup Customer HMI |
 | `tests/` & `tools/` | Automated offline/simulation test suites, diagnostics, and trajectory optimizer CLI |
 | `docs/` & `report_evidence/` | Commissioning guides, Dec 11 physical evaluation CSVs, and VP774A evidence pack |
+| [`contributions/`](contributions/) | David's PolyScope and RTDE handover, Maritza's vision notebooks, and Safwan's CAD and print files |

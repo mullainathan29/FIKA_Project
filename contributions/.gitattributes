@@ -1,0 +1,4 @@
+# Preserve handover files byte for byte, including exported whitespace.
+david/** -text whitespace=-trailing-space
+maritza/** -text
+safwan/** -text

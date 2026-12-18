@@ -1,0 +1,60 @@
+ Program
+   Init Variables
+   BeforeStart
+     'Set all digital output to LOW'
+     Set DO[4]=Off
+     Set DO[5]=Off
+     Set DO[6]=Off
+     Gripper Activate
+     Gripper Open (1)
+     SV_start≔ False 
+     cup_picked≔ False 
+     serve_count≔0
+   Robot Program
+     '===PICK UP CUP='
+     'Wait for start trigger from Kanna-bot'
+     MoveJ
+       Wait DI[3]=HI
+       homeNew
+       safePos
+       'safe pose arrived'
+       Set DO[5]=On
+       'wait for kanna arrive pour pos'
+       Wait DI[0]=HI
+       'moved from safety pos'
+       Set DO[5]=Off
+     MoveJ
+       'Pick up sequence'
+       approachCup1
+       approachCup2
+       approachCup3
+     MoveL
+       gripPos
+     '===Need Cup Pose from Camera'
+     Gripper Move22% (1)
+     Wait: 0.5
+     cup_picked≔ True 
+     MoveJ
+       liftCup
+       liftCupReverse
+       pourApproach
+       pourPos
+       Set DO[4]=On
+       'koppi bot pour pose arrived'
+       Wait DI[1]=HI
+       '===Pouring In Process==='
+       serveApproach1
+       serveApproach2
+       servePos
+     MoveL
+       Gripper Open (1)
+       withdrawPos
+     MoveJ
+       safePos
+       Set DO[5]=On
+       'koppi bot safe pose arrived'
+       Wait DI[2]=HI
+       'wait for kanna bot home'
+       MoveJ
+         homeNew
+       Halt

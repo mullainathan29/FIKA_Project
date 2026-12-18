@@ -1,0 +1,60 @@
+ Program
+   Variables Setup
+   BeforeStart
+     Set DO[0]=Off
+     Set DO[1]=Off
+     Set DO[2]=Off
+     Set DO[3]=Off
+     Gripper Activate
+   Robot Program
+     write_output_integer_register(42, 0)
+     Wait read_input_integer_register(42) == 0
+     write_output_integer_register(42, 1)
+     Wait read_input_integer_register(42) == 1
+     write_output_integer_register(42, 0)
+     Wait read_input_integer_register(42) == 0
+     Set DO[3]=On
+     MoveJ
+       Home_Kanna
+       Set DO[2]=On
+       Wait: 3.0
+       Set DO[2]=Off
+     Wait DI[1]=HI
+     MoveJ
+       safe_pick_pose
+       Gripper Move56% (1)
+       MoveL
+         pick_kanna
+         Gripper Close (1)
+         SetPayloadNode: {mass=2.6 kg; centerOfGravity=(0.0, 0.0, 0.0); Ixx=0.007568, Iyy=0.007568, Izz=0.007568, Ixy=0.000000, Ixz=0.000000, Iyz=0.000000, transitionTime: 0.05 s}
+       MoveJ
+         lift_Kettle
+     MoveJ
+       pour_pos
+       Set DO[0]=On
+       Wait DI[0]=HI
+     global pouring_reference = get_actual_tcp_pose()
+     pouring_target≔pouring_reference
+     global pouring_angle = read_input_float_register(42)
+     pouring_target = pose_trans(pouring_reference, p[0, 0, 0, 0, pouring_angle, 0])
+     movel(pouring_target, a=0.1, v=0.02, t=0)
+     Wait: 10.0
+     Set DO[0]=Off
+     pouring_target≔pouring_reference
+     movel(pouring_target, a=0.1, v=0.02, t=0)
+     Set DO[1]=On
+     Wait DI[1]=HI
+     MoveJ
+       safepos_kett_re
+     MoveJ
+       bring_back_kett
+       Gripper Move49% (1)
+       SetPayloadNode: {mass=1.1 kg; centerOfGravity=(0.0, 0.0, 0.0); Ixx=0.001804, Iyy=0.001804, Izz=0.001804, Ixy=0.000000, Ixz=0.000000, Iyz=0.000000, transitionTime: 0.05 s}
+     MoveJ
+       safe_pos
+       Set DO[1]=Off
+       Set DO[2]=On
+     MoveJ
+       home
+     write_output_integer_register(42, 2)
+     Halt
